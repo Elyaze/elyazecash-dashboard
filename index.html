@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ElyazeCash</title>
+<style>
+:root{--g:#1a9d55;--y:#d4a017;--r:#d64045;--bd:#e6e6e6;--tx:#1c1c1c;--mu:#777}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Segoe UI",Tahoma,sans-serif;background:#fff;color:var(--tx);padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+header{padding:calc(14px + env(safe-area-inset-top)) 16px 10px;font-weight:700;font-size:20px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center}
+.dev{font-size:12px;font-weight:400}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:5px;background:var(--r)}.dot.on{background:var(--g)}
+main{padding:14px}.tab{display:none}.tab.show{display:block}
+.cnt{display:flex;gap:8px;margin-bottom:12px}.cnt div{flex:1;border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}.cnt b{display:block;font-size:24px}
+.c-g b{color:var(--g)}.c-y b{color:var(--y)}.c-r b{color:var(--r)}
+button{font:inherit}.big{width:100%;padding:14px;border:0;border-radius:12px;background:var(--g);color:#fff;font-weight:700;font-size:17px;margin-bottom:12px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.chips button{border:1px solid var(--bd);background:#fff;border-radius:20px;padding:6px 14px;white-space:nowrap}.chips .on{background:var(--tx);color:#fff}
+.it{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px;border-right:5px solid var(--y)}
+.it.entered{border-right-color:var(--g)}.it.entered .amt{text-decoration:line-through;color:var(--mu)}.it.review{border-right-color:var(--r)}
+.amt{font-size:19px;font-weight:700}.sub{font-size:12px;color:var(--mu);margin-top:3px;direction:ltr;text-align:right}
+.tag{font-size:11px;padding:2px 8px;border-radius:10px;color:#fff;float:left}.tag.pending{background:var(--y)}.tag.entered{background:var(--g)}.tag.review{background:var(--r)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:10px 0;font-size:12px;color:var(--mu)}nav .on{color:var(--g);font-weight:700}
+.box{border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
+.warn{background:#fdecec;color:var(--r);border-radius:10px;padding:10px;margin-bottom:10px}.okb{background:#e8f6ee;color:var(--g);border-radius:10px;padding:10px;margin-bottom:10px}
+input{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;margin-bottom:10px;font:inherit}
+.row{display:flex;gap:8px}.row button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--bd);background:#fff}.row .p{background:var(--g);color:#fff;border:0}
+#login{padding:30px 20px}
+</style>
+</head>
+<body>
+<div id="login" style="display:none"><h2>ElyazeCash</h2><input id="em" type="email" placeholder="البريد" dir="ltr"><input id="pw" type="password" placeholder="كلمة المرور" dir="ltr"><button class="big" onclick="doLogin()">دخول</button><div id="lerr" class="warn" style="display:none"></div></div>
+<div id="app" style="display:none">
+<header><span>ElyazeCash</span><span class="dev"><i class="dot" id="dot"></i><span id="devtxt">…</span></span></header>
+<main>
+<section class="tab show" id="t-home">
+ <div class="cnt"><div class="c-g"><b id="cE">0</b>تم إدخالها</div><div class="c-y"><b id="cP">0</b>لم تُدخل</div><div class="c-r"><b id="cR">0</b>مراجعة</div></div>
+ <button class="big" onclick="go('rc');document.getElementById('file').click()">فحص إيصال جديد</button>
+ <div class="chips" id="chips"></div><div id="list"></div>
+</section>
+<section class="tab" id="t-nt"><div id="ntlist"></div></section>
+<section class="tab" id="t-rc">
+ <input type="file" id="file" accept="image/*" style="display:none" onchange="scan(this.files[0])">
+ <button class="big" onclick="document.getElementById('file').click()">فحص إيصال جديد</button>
+ <div id="scanres"></div><h4>آخر الإيصالات</h4><div id="rclist"></div>
+</section>
+<section class="tab" id="t-rp"><div id="rep"></div></section>
+<section class="tab" id="t-st"><div class="box" id="me"></div><div class="box" id="devbox"></div><button class="big" style="background:var(--r)" onclick="auth.signOut()">تسجيل الخروج</button></section>
+</main>
+<nav id="nav"></nav>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js"></script>
+<script src="firebase-config.js"></script>
+<script src="match.js"></script>
+<script>
+firebase.initializeApp(window.FIREBASE_CONFIG);
+const auth=firebase.auth(), db=firebase.firestore();
+let me=null, transfers=[], filter='all', unsub=[];
+const $=id=>document.getElementById(id);
+const ST={pending:'لم يُدخل',entered:'تم إدخاله',review:'للمراجعة'};
+const tabs=[['home','الرئيسية'],['nt','الإشعارات'],['rc','الإيصالات'],['rp','التقارير'],['st','الإعدادات']];
+$('nav').innerHTML=tabs.map(([k,n])=>`<button id="n-${k}" onclick="go('${k}')">${n}</button>`).join('');
+function go(k){tabs.forEach(([t])=>{$('t-'+t).classList.toggle('show',t===k);$('n-'+t).classList.toggle('on',t===k)})}
+go('home');
+const chips=[['all','الكل'],['pending','لم يُدخل'],['entered','تم إدخاله'],['review','للمراجعة']];
+function drawChips(){$('chips').innerHTML=chips.map(([k,n])=>`<button class="${filter===k?'on':''}" onclick="filter='${k}';render()">${n}</button>`).join('')}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function fmt(ts){return ts&&ts.toDate?ts.toDate().toLocaleString('ar',{dateStyle:'short',timeStyle:'short'}):''}
+function item(t,raw){return `<div class="it ${t.status}"><span class="tag ${t.status}">${ST[t.status]}</span><div class="amt">${t.amount!=null?t.amount.toLocaleString('en'):'؟'} MRU</div>
+<div class="sub">${esc(t.bank)} · ${esc(t.account||'')} · ${esc(t.sender||'—')} ${esc(t.phone||'')}</div><div class="sub">${esc(t.ref||'بدون مرجع')}</div><div class="sub">${fmt(t.occurredAt)}${t.enteredByName?' · '+esc(t.enteredByName):''}</div>${raw?`<div class="sub" style="white-space:pre-wrap">${esc(t.raw)}</div>`:''}</div>`}
+function render(){
+  drawChips();
+  const c=s=>transfers.filter(t=>t.status===s).length;
+  $('cE').textContent=c('entered');$('cP').textContent=c('pending');$('cR').textContent=c('review');
+  $('list').innerHTML=transfers.filter(t=>filter==='all'||t.status===filter).map(t=>item(t,false)).join('')||'<p style="color:var(--mu)">لا توجد تحويلات</p>';
+  $('ntlist').innerHTML=transfers.map(t=>item(t,true)).join('');
+  const by={};transfers.filter(t=>t.status==='entered').forEach(t=>{by[t.enteredByName||'؟']=(by[t.enteredByName||'؟']||0)+1});
+  $('rep').innerHTML='<div class="box"><b>عدد الإدخالات لكل موظف</b>'+Object.entries(by).map(([n,v])=>`<div>${esc(n)}: ${v}</div>`).join('')+'</div><div class="box"><b>آخر العمليات</b><div id="logs"></div></div>';
+  drawLogs();
+}
+let logs=[];function drawLogs(){const el=$('logs');if(el)el.innerHTML=logs.map(l=>`<div class="sub" style="direction:rtl">${fmt(l.at)} · ${esc(l.byName)} · ${esc(l.action)} · ${esc(l.amount)} MRU · ${esc(l.mode)}</div>`).join('')}
+async function doLogin(){try{await auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value)}catch(e){$('lerr').style.display='block';$('lerr').textContent='فشل الدخول'}}
+auth.onAuthStateChanged(async u=>{
+  unsub.forEach(f=>f());unsub=[];
+  if(!u){$('login').style.display='block';$('app').style.display='none';return}
+  try{const d=await db.collection('users').doc(u.uid).get();me=d.exists?{uid:u.uid,...d.data()}:null}catch(e){me=null}
+  if(!me||!['staff','admin'].includes(me.role)){alert('هذا الحساب غير مصرح له بلوحة التحكم');auth.signOut();return}
+  $('login').style.display='none';$('app').style.display='block';
+  $('me').innerHTML=`<b>${esc(me.name||u.email)}</b><div class="sub" style="direction:rtl">${esc(me.role)}</div>`;
+  unsub.push(db.collection('transfers').orderBy('occurredAt','desc').limit(300).onSnapshot(s=>{transfers=s.docs.map(d=>({id:d.id,...d.data()}));render()}));
+  unsub.push(db.collection('logs').orderBy('at','desc').limit(50).onSnapshot(s=>{logs=s.docs.map(d=>d.data());drawLogs()}));
+  unsub.push(db.collection('receipts').orderBy('at','desc').limit(30).onSnapshot(s=>{$('rclist').innerHTML=s.docs.map(d=>{const r=d.data();return `<div class="it entered"><div class="amt" style="text-decoration:none;color:inherit">${esc(r.amounts&&r.amounts[0])} MRU</div><div class="sub" style="direction:rtl">${fmt(r.at)} · ${esc(r.byName)} · ${esc(r.mode)}</div></div>`}).join('')}));
+  unsub.push(db.collection('devices').doc('samsung-tab').onSnapshot(d=>{
+    const x=d.data(),age=x&&x.lastSeen?(Date.now()-x.lastSeen.toMillis())/60000:1e9,on=age<20&&x.listenerConnected;
+    $('dot').className='dot'+(on?' on':'');$('devtxt').textContent=on?'Samsung متصل':(x&&x.lastSeen?'Samsung غير متصل':'Samsung لم يتصل بعد');
+    $('devbox').innerHTML=`<b>جهاز Samsung</b><div>${on?'🟢 متصل':'🔴 غير متصل'}</div><div class="sub" style="direction:rtl">آخر اتصال: ${x?fmt(x.lastSeen):'—'}</div><div class="sub" style="direction:rtl">قراءة الإشعارات: ${x&&x.listenerConnected?'مفعّلة':'غير مفعّلة'}</div>`}));
+});
+async function sha(buf){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(b=>b.toString(16).padStart(2,'0')).join('')}
+let cur=null;
+async function scan(file){
+  if(!file)return;const out=$('scanres');out.innerHTML='<div class="box">جارٍ قراءة الإيصال…</div>';
+  try{
+    const buf=await file.arrayBuffer(),hash=await sha(buf);
+    if((await db.collection('receiptHashes').doc(hash).get()).exists){out.innerHTML='<div class="warn">⚠️ صورة الإيصال هذه استُخدمت من قبل</div>';return}
+    const {data}=await Tesseract.recognize(file,'ara+eng+fra');
+    const rc=Match.extract(data.text),pend=transfers.filter(t=>t.status==='pending'||t.status==='review');
+    const res=Match.classify(rc,pend);cur={hash,rc,res};
+    let h=`<div class="box"><b>المبالغ المقروءة:</b> ${rc.amounts.join(' ، ')||'لم تُقرأ'}<div class="sub" style="direction:rtl;white-space:pre-wrap">${esc(data.text.slice(0,300))}</div></div>`;
+    if(res.mode==='auto')h+=`<div class="okb">✅ تطابق قوي (مبلغ + مرجع/رقم مرسل)</div>`+item(res.transfer)+`<div class="row"><button class="p" onclick="confirmMatch('${res.transfer.id}','auto')">تأكيد الإدخال</button></div>`;
+    else if(res.candidates.length)h+=`<div class="warn">⚠️ المطابقة غير مؤكدة — مراجعة يدوية. اختر التحويل الصحيح فقط إن تأكدت:</div>`+res.candidates.map(t=>item(t)+`<div class="row" style="margin-bottom:10px"><button onclick="confirmMatch('${t.id}','manual')">هذا هو التحويل</button></div>`).join('');
+    else h+=`<div class="warn">⚠️ لا يوجد تحويل وارد مطابق. لا يُعتمد الإيصال وحده لإثبات وصول المال.</div>`;
+    out.innerHTML=h;
+  }catch(e){out.innerHTML=`<div class="warn">تعذّرت القراءة: ${esc(e.message)}</div>`}
+}
+async function confirmMatch(tid,mode){
+  if(!cur)return;const tRef=db.collection('transfers').doc(tid),hRef=db.collection('receiptHashes').doc(cur.hash),rRef=db.collection('receipts').doc(),lRef=db.collection('logs').doc();
+  const TS=firebase.firestore.FieldValue.serverTimestamp();
+  try{
+    await db.runTransaction(async tx=>{
+      const [t,h]=await Promise.all([tx.get(tRef),tx.get(hRef)]);
+      if(!t.exists||!['pending','review'].includes(t.data().status))throw new Error('هذا التحويل أُدخل مسبقاً (ربما من موظف آخر)');
+      if(h.exists)throw new Error('صورة الإيصال مستخدمة مسبقاً');
+      tx.update(tRef,{status:'entered',enteredBy:me.uid,enteredByName:me.name||'',enteredAt:TS,receiptId:rRef.id,matchMode:mode});
+      tx.set(hRef,{transferId:tid,by:me.uid,at:TS});
+      tx.set(rRef,{transferId:tid,hash:cur.hash,amounts:cur.rc.amounts,phones:cur.rc.phones,by:me.uid,byName:me.name||'',mode:mode,at:TS});
+      tx.set(lRef,{action:'enter',transferId:tid,amount:t.data().amount,mode:mode,by:me.uid,byName:me.name||'',at:TS});
+    });
+    $('scanres').innerHTML='<div class="okb">✅ تم الإدخال</div>';cur=null;
+  }catch(e){$('scanres').innerHTML=`<div class="warn">${esc(e.message)}</div>`}
+}
+</script>
+</body>
+</html>
