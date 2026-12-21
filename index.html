@@ -34,7 +34,7 @@ input{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;marg
 .pl{display:flex;gap:5px;margin-bottom:6px;overflow-x:auto}.pl button{border:0;border-radius:999px;padding:6px 11px;font-size:13px;white-space:nowrap;background:#fff;color:#4a5b7a}
 .pl .a{background:var(--n);color:#fff}.pl .y{background:#fff4d6;color:#7a5a00}.pl .g{background:#e3f4ec;color:#1f7a55}.pl .y.a,.pl .g.a{background:var(--n);color:#fff}
 .pl .dd{border:1px solid var(--n);color:var(--n)}.pl .dd.a{background:var(--n);color:#fff}
-.dh{display:flex;align-items:center;gap:8px;margin:6px 0 5px;font-size:13px;color:var(--n);font-weight:700;white-space:nowrap}.dh i{flex:1;height:1px;background:#c9d5e8}.dh span{font-size:12px;color:var(--mu);font-weight:400}
+.pl .tl{flex:1;border-radius:12px;padding:6px 10px;text-align:right;display:block}.pl .tl small{display:block;font-size:11px}.pl .tl b{font-size:16px}.pl .tl.a{background:var(--n);color:#fff}.pl .tl.y{background:#fff4d6;color:#7a5a00}.pl .tl.g{background:#e3f4ec;color:#1f7a55}.pl .tl.on{box-shadow:0 0 0 2px #7f95c4}.pl{gap:6px}.dh{display:flex;align-items:center;gap:8px;margin:6px 0 5px;font-size:13px;color:var(--n);font-weight:700;white-space:nowrap}.dh i{flex:1;height:1px;background:#c9d5e8}.dh span{font-size:12px;color:var(--mu);font-weight:400}
 .r{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin-bottom:8px;border-right:4px solid var(--y)}
 .r.entered{background:#eef2f8;border-right-color:var(--g)}
 .r .top{display:flex;justify-content:space-between;align-items:center}
@@ -238,17 +238,18 @@ function drawCal(){
  $('cal').innerHTML=h+`</div><div class="row" style="margin-top:8px"><button onclick="allDates=true;closeCal();render()">كل التواريخ</button><button onclick="closeCal()">إغلاق</button></div>`}
 function render(){
   const today=mid(Date.now());let end=today;if(!allDates&&dayStart<addD(today,-4))end=Math.min(today,addD(dayStart,2));
-  let st='';for(let k=4;k>=0;k--){const d=addD(end,-k),on=!allDates&&d===dayStart;st+=`<button class="d ${on?'on':''}" style="font:inherit" onclick="pick(${d})"><small>${new Date(d).getDate()}</small><b>${d===today?'اليوم':DAYS[new Date(d).getDay()]}</b></button>`}
+  let st='';for(let k=3;k>=0;k--){const d=addD(end,-k),on=!allDates&&d===dayStart;st+=`<button class="d ${on?'on':''}" style="font:inherit" onclick="pick(${d})"><small>${new Date(d).getDate()}</small><b>${d===today?'اليوم':DAYS[new Date(d).getDay()]}</b></button>`}
   $('strip').innerHTML=st+'<button class="calb" onclick="openCal()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2f4b82" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>';
   const q='',all=allDates;
   const inR=transfers.filter(t=>all||(tms(t)>=dayStart&&tms(t)<addD(dayStart,1)));
   const P=inR.filter(t=>!isE(t)&&!isRetIn(t)).length,E=inR.filter(t=>isE(t)&&!isRetIn(t)).length,R=inR.filter(isRetIn).length;
-  $('pl').innerHTML=[['all','الكل '+(P+E+R),'a'],['pending','لم تشحن '+P,'y'],['entered','تم الشحن '+E,'g']].map(([k,n,c])=>`<button class="${c} ${filter===k?'a':''}" onclick="filter='${k}';render()">${n}</button>`).join('')+`<button class="dd ${allDates?'a':''}" onclick="setAll()">كل التواريخ</button>`;
   const sum=a=>a.reduce((x,t)=>x+(isRetIn(t)?0:(Number(t.amount)||0)),0);
-  $('tot').innerHTML=`<div class="ty"><small>لم تشحن · ${P}</small><b>${sum(inR.filter(t=>!isE(t)&&!isRetIn(t))).toLocaleString('en')} MRU</b></div><div class="tg"><small>تم الشحن · ${E}</small><b>${sum(inR.filter(isE)).toLocaleString('en')} MRU</b></div>`;
+  const sP=sum(inR.filter(t=>!isE(t)&&!isRetIn(t))),sE=sum(inR.filter(t=>isE(t)&&!isRetIn(t)));
+  $('pl').innerHTML=[['all','الكل',P+E+R,'','a'],['pending','لم تشحن · '+P,sP.toLocaleString('en'),'','y'],['entered','تم الشحن · '+E,sE.toLocaleString('en'),'','g']].map(([k,l,v,x,c])=>`<button class="tl ${c} ${filter===k?'on':''}" onclick="filter='${k}';render()"><small>${l}</small><b>${v}</b></button>`).join('');
+  $('tot').innerHTML='';
   let rows=inR.filter(t=>filter==='all'||(!isRetIn(t)&&(filter==='entered')===isE(t)));
   if(q)rows=rows.filter(t=>[t.ref,String(t.amount??''),t.phone,t.sender,t.account].some(v=>String(v||'').toLowerCase().includes(q)));
-  let h='',last=-1;rows.forEach((t,i)=>{const d=mid(tms(t));if(d!==last){last=d;const c=all?rows.filter(x=>mid(tms(x))===d).length:rows.length;h+=`<div class="dh">${longDay(d)}<i></i><span>${c} معاملات</span></div>`}h+=row(t)});
+  let h='',last=-1;rows.forEach((t,i)=>{const d=mid(tms(t));if(d!==last){last=d;const c=all?rows.filter(x=>mid(tms(x))===d).length:rows.length;if(all)h+=`<div class="dh">${longDay(d)}<i></i><span>${c} معاملات</span></div>`}h+=row(t)});
   $('list').innerHTML=h||'<p style="color:var(--mu)">لا توجد تحويلات</p>';
   ntRender();
   const by={};transfers.filter(isE).forEach(t=>{by[t.enteredByName||'؟']=(by[t.enteredByName||'؟']||0)+1});
