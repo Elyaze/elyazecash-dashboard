@@ -35,13 +35,13 @@ input{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;marg
 .pl .a{background:var(--n);color:#fff}.pl .y{background:#fff4d6;color:#7a5a00}.pl .g{background:#e3f4ec;color:#1f7a55}.pl .y.a,.pl .g.a{background:var(--n);color:#fff}
 .pl .dd{border:1px solid var(--n);color:var(--n)}.pl .dd.a{background:var(--n);color:#fff}
 .dh{display:flex;align-items:center;gap:8px;margin:6px 0 5px;font-size:13px;color:var(--n);font-weight:700;white-space:nowrap}.dh i{flex:1;height:1px;background:#c9d5e8}.dh span{font-size:12px;color:var(--mu);font-weight:400}
-.r{background:#fff;border-radius:14px;padding:10px 11px;margin-bottom:6px;display:flex;align-items:center;gap:10px;border-right:4px solid var(--y)}
+.r{background:#fff;border:1px solid var(--bd);border-radius:18px;padding:16px;margin-bottom:10px;border-right:6px solid var(--y)}
 .r.entered{background:#eef2f8;border-right-color:var(--g)}
-.av{width:38px;height:38px;border-radius:50%;background:#e3eaf6;color:var(--n);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;flex:none}
-.r.entered .av{background:var(--g);color:#fff;font-size:20px}
-.mid{flex:1;min-width:0}.mid b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mid small{display:block;font-size:12px;color:var(--mu);direction:ltr;text-align:right}
-.mid .by{color:#1f7a55;direction:rtl}.end{text-align:left;flex:none}.end b{display:block;font-size:17px;color:var(--n)}.end small{font-size:12px;color:var(--mu)}
-.r.entered .mid b,.r.entered .mid small:not(.by),.r.entered .end b{text-decoration:line-through;color:#8693aa}
+.r .top{display:flex;justify-content:space-between;align-items:center}
+.r .pill{font-size:12px;color:#fff;padding:4px 12px;border-radius:999px;background:var(--y)}.r.entered .pill{background:var(--g)}
+.r .amt2{font-size:22px;font-weight:700;color:var(--n)}.r .nm{font-size:16px;font-weight:700;margin-top:8px}
+.r .rf{font-size:14px;font-weight:700;margin-top:4px}.r .mt{font-size:13px;color:var(--mu);margin-top:4px}.r .dup{font-size:13px;font-weight:700;color:var(--r);margin-top:4px}
+.r.entered .amt2,.r.entered .nm{text-decoration:line-through;color:#8693aa}
 .s-p{color:#9a7400;font-weight:700}.s-e{color:#1f7a55;font-weight:700}
 .ov{position:fixed;inset:0;background:rgba(20,30,50,.45);display:none;align-items:center;justify-content:center;z-index:9}.ov.show{display:flex}
 .cal{background:#fff;border-radius:16px;padding:12px;width:min(340px,92vw)}.cal .h{display:flex;align-items:center;justify-content:space-between;font-weight:700;margin-bottom:6px}.cal .h button{border:0;background:none;font-size:26px;color:var(--n);width:44px}
@@ -99,7 +99,7 @@ function item(t,raw){return `<div class="it ${t.status}"><span class="tag ${t.st
 <div class="sub">${esc(t.bank)} · ${esc(t.account||'')} · ${esc(t.sender||'—')} ${esc(t.phone||'')}</div><div class="sub" style="font-weight:700;color:var(--tx,inherit)">رقم المعاملة: ${esc(t.ref||'غير متوفر')}</div><div class="sub">${fmt(t.occurredAt)}${t.enteredByName?' · '+esc(t.enteredByName):''}</div>${raw?`<div class="sub" style="white-space:pre-wrap">${esc(t.raw)}</div>`:''}</div>`}
 const isE=t=>t.status==='entered';
 function row(t){const e=isE(t),who=t.sender||t.phone||'مرسل غير معروف',ms=tms(t);
- return `<div class="r ${e?'entered':''}"><div class="av">${e?'✓':esc((t.bank||'?')[0].toUpperCase())}</div><div class="mid"><b>${esc(who)}</b><small>${esc(t.ref||'رقم المعاملة غير متوفر')}</small>${e?`<small class="by">شحنها: ${esc(t.enteredByName||'؟')}${t.enteredAt&&t.enteredAt.toMillis?' · '+hm(t.enteredAt.toMillis()):''}</small>`:''}</div><div class="end"><b>${t.amount!=null?t.amount.toLocaleString('en'):'؟'} MRU</b><small>${ms?hm(ms):''} · <span class="${e?'s-e':'s-p'}">${e?'تم الشحن ✓':'لم تشحن'}</span></small></div></div>`}
+ return `<div class="r ${e?'entered':''}"><div class="top"><span class="pill">${e?'تم الشحن ✓':'لم تشحن'}</span><span class="amt2">${t.amount!=null?t.amount.toLocaleString('en'):'؟'} MRU</span></div><div class="nm">${esc(who)}</div><div class="rf">${t.ref?'رقم المعاملة: '+esc(t.ref):'رقم المعاملة غير متوفر'}</div><div class="mt">${ms?hm(ms):''}${e?' · شحنها: '+esc(t.enteredByName||'؟')+(t.enteredAt&&t.enteredAt.toMillis?' · '+hm(t.enteredAt.toMillis()):''):''}</div></div>`}
 function closeCal(){$('ov').classList.remove('show')}
 function pick(ms){dayStart=ms;allDates=false;closeCal();render()}
 function setAll(){allDates=!allDates;if(!allDates)dayStart=mid(Date.now());render()}
