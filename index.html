@@ -76,7 +76,7 @@ nav .on svg{color:#fff;stroke:#fff}
  <button class="big" onclick="document.getElementById('file').click()">فحص إيصال جديد</button>
  <div id="scanres"></div><h4>آخر الإيصالات</h4><div id="rclist"></div>
 </section>
-<section class="tab" id="t-rp"><div class="box" id="capbox"></div><div id="hov"></div><div id="rep" style="display:none"></div></section>
+<section class="tab" id="t-rp"><div class="box" id="capbox"></div><div id="sal"></div><div id="hov"></div><div id="rep" style="display:none"></div></section>
 <section class="tab" id="t-st"><div class="box" id="me"></div><div class="box" id="devbox"></div><button class="big" style="background:var(--r)" onclick="auth.signOut()">تسجيل الخروج</button></section>
 </main>
 <nav id="nav"></nav>
@@ -220,11 +220,21 @@ function drawCap(){const el=$('capbox');if(!el)return;
  if(capital==null)el.innerHTML='<b>رأس المال (MRU)</b>'+(isAdmin()?inp:'<div class="sub" style="direction:rtl;text-align:right">لم يحدده المدير بعد</div>');
  else if(capEdit&&isAdmin())el.innerHTML='<b>تعديل رأس المال (MRU)</b>'+inp;
  else el.innerHTML=`<div style="background:linear-gradient(135deg,#2f6fe4,#5b8def);border-radius:22px;padding:16px;color:#fff;box-shadow:0 4px 14px rgba(47,111,228,.25)"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:13px;opacity:.9">رأس المال</div>${isAdmin()?'<button onclick="editCap()" style="border:0;background:rgba(255,255,255,.25);color:#fff;font:inherit;font-size:12px;padding:5px 14px;border-radius:14px">تعديل</button>':'<span style="font-size:11px;background:rgba(255,255,255,.22);padding:4px 10px;border-radius:12px">🔒 مقفل</span>'}</div><div style="font-size:28px;font-weight:700;margin-top:6px" dir="ltr">${nfm(curCap())} <span style="font-size:14px;opacity:.9">MRU</span></div>${handovers.length?`<div style="font-size:11px;opacity:.85;margin-top:4px">يتحدّث بعد كل تسليم · الرأس الأول: ${nfm(capital)}</div>`:""}</div>`}
+const FEE=100,SALARY=6000,WORKERS=['أحمد','داه'];
+const diffOf=h=>{const ix=handovers.indexOf(h),pv=handovers[ix+1],base=pv?totOf(pv):(handovers.length>=60?null:capital);return base==null?null:totOf(h)-(base-FEE)};
+const per=d=>{const y=d.getFullYear(),m=d.getMonth();return d.getDate()<=15?[new Date(y,m,1),new Date(y,m,16)]:[new Date(y,m,16),new Date(y,m+1,1)]};
+function drawSal(){const el=$('sal');if(!el)return;const [a,b]=per(new Date());
+ const L=d=>d.toLocaleDateString('ar',{day:'numeric',month:'short'});
+ const cards=WORKERS.map(w=>{let ded=0,n=0;handovers.forEach(h=>{if(h.worker!==w||!h.at||!h.at.toDate)return;const t=h.at.toDate();if(t<a||t>=b)return;n++;const d=diffOf(h);if(d!=null&&d<-0.005)ded+=-d});
+  const net=Math.max(0,SALARY-ded),ah=w==='أحمد';
+  return `<div style="background:#fff;border-radius:22px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-top:10px"><div style="display:flex;align-items:center;gap:10px"><div style="width:40px;height:40px;border-radius:50%;background:${ah?'#dbe7fb':'#f7ead2'};color:${ah?'#185FA5':'#7a5410'};display:flex;align-items:center;justify-content:center;font-weight:700;flex:none">${esc(w.charAt(0))}</div><div style="flex:1"><div style="font-size:15px;font-weight:600;color:#1a1d24">${w}</div><div style="font-size:11px;color:#6b7280">الراتب الأساسي ${nfm(SALARY)} · ${n} تسليم</div></div>${ded>0.005?`<span style="font-size:12px;color:#a32d2d;background:#fbe3e3;padding:4px 10px;border-radius:12px">خصم ${nfm(ded)}</span>`:'<span style="font-size:12px;color:#0F6E56;background:#dff4ea;padding:4px 10px;border-radius:12px">لا خصم</span>'}</div><div style="background:#eaf1fd;border-radius:14px;padding:10px 12px;margin-top:12px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:#185FA5">الراتب بعد الخصم</span><span style="font-size:20px;font-weight:600;color:#0C447C" dir="ltr">${nfm(net)}</span></div></div>`}).join('');
+ el.innerHTML=`<div style="font-size:13px;color:#6b7280;margin:14px 4px 0">رواتب العمال · من ${L(a)} إلى ${L(new Date(b-86400000))}</div>`+cards}
 function drawHov(){
+ drawSal();
  if(!($('cap')&&document.activeElement===$('cap')))drawCap();
  const COL={bankily:'#e8b923',sedad:'#2f6fe4',masrivi:'#1D9E75',bimbank:'#8a5cd6',mobcash:'#e2552d',teamcash:'#1aa0c8'};
  $('hov').innerHTML=handovers.map(h=>{const b=h.balances||{},sum=Object.values(b).reduce((x,y)=>x+Number(y||0),0),cash=Number(h.cash||0);
-  const ix=handovers.indexOf(h),pv=handovers[ix+1],base=pv?totOf(pv):(handovers.length>=60?null:capital),have=base!=null,diff=have?(sum+cash)-base:null;
+  const diff=diffOf(h),have=diff!=null;
   const pill=(t,bg,c)=>`<span style="font-size:13px;padding:5px 12px;border-radius:14px;background:${bg};color:${c};white-space:nowrap">${t}</span>`;
   const d=diff==null?'':(Math.abs(diff)<0.005?pill('مطابق','#dff4ea','#0F6E56'):diff<0?pill('نقص '+nfm(-diff),'#fbe3e3','#a32d2d'):pill('زيادة '+nfm(diff),'#fff4d6','#8a6d00'));
   const nm=h.worker||'؟',ah=nm==='أحمد';
