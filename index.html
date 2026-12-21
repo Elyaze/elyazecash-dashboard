@@ -122,7 +122,8 @@ let ac=null;
 function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume()}
 document.addEventListener('touchstart',unlock,{passive:true});document.addEventListener('click',unlock);
 function tone(f,d,at){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+(at||0);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)}
-const beepSwipe=()=>{tone(1100,.08);tone(1500,.1,.08)},beepNew=()=>{tone(880,.15);tone(1180,.2,.18)},beepDown=()=>{tone(400,.25);tone(300,.3,.28)};
+const fahh=new Audio('fahh.mp3');fahh.preload='auto';
+const beepSwipe=()=>{try{fahh.currentTime=0;const p=fahh.play();if(p&&p.catch)p.catch(()=>{tone(1100,.08);tone(1500,.1,.08)})}catch(e){tone(1100,.08);tone(1500,.1,.08)}},beepNew=()=>{tone(880,.15);tone(1180,.2,.18)},beepDown=()=>{tone(400,.25);tone(300,.3,.28)};
 let dev=null,devWas=null,first=true;
 function devState(){const age=dev&&dev.lastSeen?(Date.now()-dev.lastSeen.toMillis())/60000:1e9;return{on:!!dev&&age<20&&!!dev.listenerConnected,age}}
 function updateDev(){
