@@ -242,11 +242,11 @@ function render(){
   $('strip').innerHTML=st+'<button class="calb" onclick="openCal()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2f4b82" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>';
   const q='',all=allDates;
   const inR=transfers.filter(t=>all||(tms(t)>=dayStart&&tms(t)<addD(dayStart,1)));
-  const P=inR.filter(t=>!isE(t)).length,E=inR.filter(isE).length;
-  $('pl').innerHTML=[['all','الكل '+(P+E),'a'],['pending','لم تشحن '+P,'y'],['entered','تم الشحن '+E,'g']].map(([k,n,c])=>`<button class="${c} ${filter===k?'a':''}" onclick="filter='${k}';render()">${n}</button>`).join('')+`<button class="dd ${allDates?'a':''}" onclick="setAll()">كل التواريخ</button>`;
+  const P=inR.filter(t=>!isE(t)&&!isRetIn(t)).length,E=inR.filter(t=>isE(t)&&!isRetIn(t)).length,R=inR.filter(isRetIn).length;
+  $('pl').innerHTML=[['all','الكل '+(P+E+R),'a'],['pending','لم تشحن '+P,'y'],['entered','تم الشحن '+E,'g']].map(([k,n,c])=>`<button class="${c} ${filter===k?'a':''}" onclick="filter='${k}';render()">${n}</button>`).join('')+`<button class="dd ${allDates?'a':''}" onclick="setAll()">كل التواريخ</button>`;
   const sum=a=>a.reduce((x,t)=>x+(isRetIn(t)?0:(Number(t.amount)||0)),0);
-  $('tot').innerHTML=`<div class="ty"><small>لم تشحن · ${P}</small><b>${sum(inR.filter(t=>!isE(t))).toLocaleString('en')} MRU</b></div><div class="tg"><small>تم الشحن · ${E}</small><b>${sum(inR.filter(isE)).toLocaleString('en')} MRU</b></div>`;
-  let rows=inR.filter(t=>filter==='all'||(filter==='entered')===isE(t));
+  $('tot').innerHTML=`<div class="ty"><small>لم تشحن · ${P}</small><b>${sum(inR.filter(t=>!isE(t)&&!isRetIn(t))).toLocaleString('en')} MRU</b></div><div class="tg"><small>تم الشحن · ${E}</small><b>${sum(inR.filter(isE)).toLocaleString('en')} MRU</b></div>`;
+  let rows=inR.filter(t=>filter==='all'||(!isRetIn(t)&&(filter==='entered')===isE(t)));
   if(q)rows=rows.filter(t=>[t.ref,String(t.amount??''),t.phone,t.sender,t.account].some(v=>String(v||'').toLowerCase().includes(q)));
   let h='',last=-1;rows.forEach((t,i)=>{const d=mid(tms(t));if(d!==last){last=d;const c=all?rows.filter(x=>mid(tms(x))===d).length:P+E;h+=`<div class="dh">${longDay(d)}<i></i><span>${c} معاملات</span></div>`}h+=row(t)});
   $('list').innerHTML=h||'<p style="color:var(--mu)">لا توجد تحويلات</p>';
