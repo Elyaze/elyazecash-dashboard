@@ -104,13 +104,20 @@ async function scan(file){
   if(!file)return;const out=$('scanres');out.innerHTML='<div class="box">جارٍ قراءة الإيصال…</div>';
   try{
     const buf=await file.arrayBuffer(),hash=await sha(buf);
-    if((await db.collection('receiptHashes').doc(hash).get()).exists){out.innerHTML='<div class="warn">⚠️ صورة الإيصال هذه استُخدمت من قبل</div>';return}
+    const hs=await db.collection('receiptHashes').doc(hash).get();
+    if(hs.exists){
+      const tid=hs.data().transferId,tt=transfers.find(x=>x.id===tid);
+      out.innerHTML='<div class="warn">⛔ هذه الصورة سبق استخدامها — لا تُدخلها مرة أخرى</div>'+(tt?item(tt)+`<div class="sub" style="direction:rtl">أُدخل: ${fmt(tt.enteredAt)}</div>`:'');return}
     const {data}=await Tesseract.recognize(file,'ara+eng+fra');
-    const rc=Match.extract(data.text),pend=transfers.filter(t=>t.status==='pending'||t.status==='review');
-    const res=Match.classify(rc,pend);cur={hash,rc,res};
+    const rc=Match.extract(data.text),res=Match.classifyAll(rc,transfers);cur={hash,rc,res};
+    const done=x=>item(x)+`<div class="sub" style="direction:rtl">أُدخل: ${fmt(x.enteredAt)}${x.enteredByName?' · '+esc(x.enteredByName):''}</div>`;
     let h=`<div class="box"><b>المبالغ المقروءة:</b> ${rc.amounts.join(' ، ')||'لم تُقرأ'}<div class="sub" style="direction:rtl;white-space:pre-wrap">${esc(data.text.slice(0,300))}</div></div>`;
-    if(res.mode==='auto')h+=`<div class="okb">✅ تطابق قوي (مبلغ + مرجع/رقم مرسل)</div>`+item(res.transfer)+`<div class="row"><button class="p" onclick="confirmMatch('${res.transfer.id}','auto')">تأكيد الإدخال</button></div>`;
-    else if(res.candidates.length)h+=`<div class="warn">⚠️ المطابقة غير مؤكدة — مراجعة يدوية. اختر التحويل الصحيح فقط إن تأكدت:</div>`+res.candidates.map(t=>item(t)+`<div class="row" style="margin-bottom:10px"><button onclick="confirmMatch('${t.id}','manual')">هذا هو التحويل</button></div>`).join('');
+    if(res.mode==='entered')h+=`<div class="warn">⛔ سبق إدخال هذا التحويل — لا تُدخله مرة أخرى</div>`+res.entered.map(done).join('');
+    else if(res.mode==='auto')h+=`<div class="okb">✅ لم يُدخل من قبل — تطابق قوي (مبلغ + مرجع/رقم مرسل)</div>`+item(res.transfer)+`<div class="row"><button class="p" onclick="confirmMatch('${res.transfer.id}','auto')">تأكيد الإدخال</button></div>`;
+    else if(res.mode==='review'){
+      h+=`<div class="warn">⚠️ المطابقة غير مؤكدة — مراجعة يدوية. اختر التحويل الصحيح فقط إن تأكدت:</div>`+res.candidates.map(t=>item(t)+`<div class="row" style="margin-bottom:10px"><button onclick="confirmMatch('${t.id}','manual')">هذا هو التحويل</button></div>`).join('');
+      if(res.entered.length)h+=`<div class="warn">تنبيه: يوجد أيضاً تحويل بنفس المبلغ سبق إدخاله، قد يكون هذا الإيصال له:</div>`+res.entered.map(done).join('')}
+    else if(res.mode==='maybe-entered')h+=`<div class="warn">⚠️ لا يوجد تحويل غير مُدخل مطابق، ويوجد تحويل بنفس المبلغ سبق إدخاله — قد يكون هذا الإيصال مستخدماً. لا تُدخله:</div>`+res.entered.map(done).join('');
     else h+=`<div class="warn">⚠️ لا يوجد تحويل وارد مطابق. لا يُعتمد الإيصال وحده لإثبات وصول المال.</div>`;
     out.innerHTML=h;
   }catch(e){out.innerHTML=`<div class="warn">تعذّرت القراءة: ${esc(e.message)}</div>`}
