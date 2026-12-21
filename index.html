@@ -60,10 +60,11 @@ nav .on svg{color:#fff;stroke:#fff}
 </head>
 <body>
 <div class="toast" id="toast">تم النسخ</div>
+<div class="ov" id="sov" onclick="if(event.target===this)closeSearch()"><div class="cal" id="sbox" style="width:min(380px,94vw);max-height:88vh;overflow:auto"></div></div>
 <div class="ov" id="ov" onclick="if(event.target===this)closeCal()"><div class="cal" id="cal"></div></div>
 <div id="login" style="display:none"><h2>ElyazeCash</h2><input id="em" type="email" placeholder="البريد" dir="ltr"><input id="pw" type="password" placeholder="كلمة المرور" dir="ltr"><button class="big" onclick="doLogin()">دخول</button><div id="lerr" class="warn" style="display:none"></div></div>
 <div id="app" style="display:none">
-<header><span></span><span style="display:flex;align-items:center"><i class="logo">E</i>ElyazeCash</span><span class="dev"><i class="dot" id="dot"></i><span id="devtxt">…</span></span></header>
+<header><span><button onclick="openSearch()" aria-label="بحث" style="border:0;background:#e3eaf6;border-radius:12px;width:38px;height:38px;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2f4b82" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></span><span style="display:flex;align-items:center"><i class="logo">E</i>ElyazeCash</span><span class="dev"><i class="dot" id="dot"></i><span id="devtxt">…</span></span></header>
 <main>
 <section class="tab show" id="t-home">
  <div class="banner" id="banner"></div><div class="newbar" id="newbar"></div>
@@ -128,6 +129,52 @@ function drawDuty(){
  const left=Math.max(0,u.end-now),pc=Math.min(100,Math.max(0,(now-u.start)/(u.end-u.start)*100));
  el.innerHTML=`<div class="dutyc"><i class="c1"></i><i class="c2"></i><div class="dr"><div class="av">${u.ini}</div><div style="flex:1"><div style="font-size:12px;opacity:.85">يعمل الآن</div><div style="font-size:21px;font-weight:700">${u.name}</div></div><div style="text-align:left"><div style="font-size:11px;opacity:.85">المتبقي</div><div style="font-size:16px;font-weight:700">${Math.floor(left/3600e3)}س ${Math.floor(left%3600e3/60e3)}د</div></div></div><div class="pb"><i style="width:${pc}%"></i></div><div class="dr2"><span>${u.from}</span><span>شحن ${n} حوالة · ${sm.toLocaleString('en')} MRU</span><span>${u.to}</span></div></div>`}
 setInterval(drawDuty,60000);
+
+/* ===== بحث برقم العملية + بطاقة الإثبات ===== */
+const txCache={};
+function closeSearch(){$('sov').classList.remove('show')}
+function openSearch(){
+ $('sbox').innerHTML=`<div style="display:flex;gap:8px;align-items:center;border:1.5px solid #2f4b82;border-radius:12px;padding:6px 8px"><input id="sq" inputmode="text" dir="ltr" placeholder="الصق رقم العملية" style="flex:1;border:0;outline:0;font:inherit;font-size:15px;min-width:0" onkeydown="if(event.key==='Enter')doSearch()"><button onclick="doSearch()" style="border:0;background:#2f4b82;color:#fff;border-radius:8px;padding:6px 14px;font:inherit;font-size:13px">بحث</button></div><div id="sres" style="margin-top:10px"></div><button onclick="closeSearch()" style="width:100%;margin-top:8px;border:0;background:#f3f6fb;border-radius:10px;padding:8px;font:inherit;font-size:13px">إغلاق</button>`;
+ $('sov').classList.add('show');setTimeout(()=>{const i=$('sq');if(i)i.focus()},50)}
+function sRes(t){
+ txCache[t.id]=t;const e=isE(t),ms=tms(t),amt=Number(t.amount||0),ret=isRetIn(t);
+ const em=t.enteredAt&&t.enteredAt.toMillis?t.enteredAt.toMillis():0;
+ const tag=ret?['أُعيدت إلى صاحبها ✓','#fff','#5e5e5e']:e?['تم الشحن ✓','#fff','#2fa56e']:['لم تشحن','#8a6d00','#fdf3d8'];
+ const ph=t.phone||(String(t.sender||'').match(/\d{8,}/)||[''])[0];
+ return `<div style="border:1px solid #dfe5f0;border-radius:16px;padding:10px 12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:${tag[1]};background:${tag[2]};padding:3px 12px;border-radius:999px">${tag[0]}</span><b style="font-size:20px;color:#2fa56e" dir="ltr">+ ${amt.toLocaleString('en')} MRU</b></div><div style="font-size:14px;font-weight:700;margin-top:4px">${esc(cleanNm(t.sender)||'مرسل غير معروف')}${ph?' · <span dir="ltr">'+esc(ph)+'</span>':''}</div><div style="font-size:12px;color:#6f7f99;margin-top:3px">${esc(t.bank||'')} · وصلت ${ms?new Date(ms).toLocaleDateString('en-GB',{day:'numeric',month:'numeric'})+' '+hm(ms):''}${e&&em?' · شُحنت '+hm(em)+(t.enteredByName?' بواسطة '+esc(t.enteredByName):''):''}</div>${e&&!ret?`<div style="margin-top:8px"><button class="cpt" onclick="openProof('${esc(t.id)}')">إثبات</button></div>`:''}</div>`}
+async function doSearch(){
+ const q=($('sq').value||'').replace(/\s+/g,'');const out=$('sres');if(!q)return;
+ out.innerHTML='<div class="sub" style="direction:rtl">جارٍ البحث…</div>';
+ let res=(transfers||[]).filter(t=>t.ref&&String(t.ref).includes(q));
+ if(!res.length){try{const sn=await db.collection('transfers').where('ref','==',q).limit(5).get();res=sn.docs.map(d=>({id:d.id,...d.data()}))}catch(e){}}
+ out.innerHTML=res.length?res.map(sRes).join(''):'<div class="warn" style="direction:rtl">لم تصل حوالة بهذا الرقم. لا تشحن حتى تتأكد.</div>'}
+function proofData(t){
+ const ms=tms(t),em=t.enteredAt&&t.enteredAt.toMillis?t.enteredAt.toMillis():0;
+ const ph=t.phone||(String(t.sender||'').match(/\d{8,}/)||[''])[0],d=new Date(ms);
+ return {amt:Number(t.amount||0).toLocaleString('en'),name:cleanNm(t.sender)||'مرسل غير معروف',ph,ref:t.ref||'',arr:ms?d.toLocaleDateString('en-GB')+' · '+hm(ms):'',ent:em?hm(em):''}}
+function proofText(t){const p=proofData(t);return `ElyazeCash\nتم الشحن ✓\nالمبلغ: ${p.amt} MRU\nمن: ${p.name}${p.ph?'\nالرقم: '+p.ph:''}\nرقم العملية: ${p.ref}\nوصلت: ${p.arr}\nشُحنت: ${p.ent}`}
+function openProof(id){
+ const t=txCache[id]||(transfers||[]).find(x=>x.id===id);if(!t)return;txCache[id]=t;const p=proofData(t);
+ $('sbox').innerHTML=`<div style="border-radius:22px;padding:14px;background:linear-gradient(160deg,#ffffff,#e3ecfb);border:1.5px solid #fff;box-shadow:0 6px 18px rgba(47,75,130,.15)"><div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#2f4b82">ElyazeCash</b><span style="font-size:12px;color:#1f7a55;background:#e6f2ea;border-radius:999px;padding:2px 10px">تم الشحن ✓</span></div><div style="font-size:26px;font-weight:700;color:#1e2a44;margin:8px 0" dir="ltr">${p.amt} MRU</div><div style="font-size:13px;color:#6f7f99;line-height:1.9">من: ${esc(p.name)}${p.ph?'<br>الرقم: <span dir="ltr">'+esc(p.ph)+'</span>':''}<br>رقم العملية: <span dir="ltr">${esc(p.ref)}</span><br>وصلت: ${esc(p.arr)}<br>شُحنت: ${esc(p.ent)}</div></div><div style="display:flex;gap:8px;margin-top:10px"><button onclick="shareProof('${esc(id)}')" style="flex:1;border:0;background:#2f4b82;color:#fff;border-radius:999px;padding:9px;font:inherit;font-size:13px">مشاركة</button><button onclick="cpText('${esc(id)}')" style="flex:1;border:0;background:#eef2f9;color:#2f4b82;border-radius:999px;padding:9px;font:inherit;font-size:13px">نسخ</button><button onclick="closeSearch()" style="flex:.6;border:0;background:#f3f6fb;border-radius:999px;padding:9px;font:inherit;font-size:13px">إغلاق</button></div>`;
+ $('sov').classList.add('show')}
+function cpText(id){const t=txCache[id];if(!t)return;const v=proofText(t);if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(()=>toast('تم النسخ'),()=>toast('تعذر النسخ'));else toast('تعذر النسخ')}
+function proofCanvas(t){
+ const p=proofData(t),W=900,H=640,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#d9e6fb');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='#2f4b82';x.font='700 38px system-ui,Arial';x.textAlign='left';x.direction='ltr';x.fillText('ElyazeCash',48,78);
+ x.fillStyle='#e6f2ea';x.beginPath();x.roundRect?x.roundRect(W-280,40,232,52,26):x.rect(W-280,40,232,52);x.fill();
+ x.fillStyle='#1f7a55';x.font='700 28px system-ui,Arial';x.textAlign='center';x.direction='rtl';x.fillText('تم الشحن ✓',W-164,76);
+ x.fillStyle='#1e2a44';x.font='700 76px system-ui,Arial';x.textAlign='right';x.direction='ltr';x.fillText(p.amt+' MRU',W-48,200);
+ x.fillStyle='#4a5b7a';x.font='400 32px system-ui,Arial';x.direction='rtl';
+ const L=['من: '+p.name].concat(p.ph?['الرقم: '+p.ph]:[],['رقم العملية: '+p.ref,'وصلت: '+p.arr,'شُحنت: '+p.ent]);
+ L.forEach((l,i)=>x.fillText(l,W-48,290+i*60));return c}
+async function shareProof(id){
+ const t=txCache[id];if(!t)return;
+ try{const cv=proofCanvas(t),blob=await new Promise(r=>cv.toBlob(r,'image/png')),f=new File([blob],'proof.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
+ }catch(e){if(e&&e.name==='AbortError')return}
+ if(navigator.share){try{await navigator.share({text:proofText(t)});return}catch(e){if(e&&e.name==='AbortError')return}}
+ cpText(id)}
 function rpSeg(k){['rp','mt'].forEach(x=>{const b=$('sg-'+x);b.style.cssText='flex:1;border:0;border-radius:10px;padding:8px;font:inherit;font-size:13px;'+(x===k?'background:#2f4b82;color:#fff':'background:#f3f6fb;color:#6f7f99')});$('rp-main').style.display=k==='rp'?'':'none';$('rp-mt').style.display=k==='mt'?'':'none'}
 function go(k){curTab=k;tabs.forEach(([t])=>{$('t-'+t).classList.toggle('show',t===k);$('n-'+t).classList.toggle('on',t===k)});drawNav()}
 addEventListener('resize',drawNav);rpSeg('rp');
@@ -155,10 +202,10 @@ function hist(t){const k=skey(t);if(!k)return '';const m=tms(t);const pr=transfe
  if(!pr.length)return '<div class="cl"><span style="font-size:12px;font-weight:700;color:#8a6d00">مرسل جديد: أول مرة</span></div>';
  const last=Math.max(...pr.map(tms));return `<div class="cl"><span style="font-size:12px;font-weight:700;color:#0F6E56">أرسل ${pr.length} ${pr.length===1?'مرة':'مرات'} من قبل · آخر مرة ${new Date(last).toLocaleDateString('en-GB',{day:'numeric',month:'numeric'})}</span></div>`}
 function row(t){const e=isE(t),who=t.sender||t.phone||'مرسل غير معروف',ms=tms(t),late=!e&&ms&&Date.now()-ms>LATE;
- const ret=isRetIn(t),bl=blOf(t)!==null,dis=!e&&t.dismissedAt;
+ const ret=isRetIn(t),bl=blOf(t)!==null,dis=!e&&t.dismissedAt;txCache[t.id]=t;
  const tag=ret?['أُعيدت إلى صاحبها ✓','#fff','#5e5e5e']:bl?['يجب إعادتها إلى صاحبها','#fff','#c0392b']:e?['تم الشحن ✓','#fff','#2fa56e']:(dis?['مُسح إشعارها · أكّد الشحن','#8a6d00','#fdf3d8']:['لم تشحن','#8a6d00','#fdf3d8']);
  const ph=t.phone||(String(t.sender||'').match(/\d{8,}/)||[''])[0];
- const body=`<div class="r r2 ${e&&!bl?'entered':''}" style="${blBd(t)||(dis?'border:1.5px solid #e0b43a;':'')}"><div class="top"><span><span class="pill" style="color:${tag[1]};background:${tag[2]}">${tag[0]}</span>${late?`<span class="pill late">متأخرة ${lateTxt(ms)}</span>`:''}</span><span class="amt2">+ ${t.amount!=null?t.amount.toLocaleString('en'):'؟'} MRU</span></div><div class="nm2"><span>${esc(cleanNm(t.sender)||who)}${ph?' · <span dir="ltr">'+esc(ph)+'</span>':''}</span></div>${blWarn(t)}${e?'':hist(t)}<div class="mt2"><span>${esc(t.bank||'')} · ${ms?hm(ms):''}${e?' · شحنها: '+esc(t.enteredByName||'؟')+(t.enteredAt&&t.enteredAt.toMillis?' · '+hm(t.enteredAt.toMillis()):''):''}</span></div>${t.ref?`<div class="cl rfl"><span>رقم المعاملة: ${esc(t.ref)}</span>${cpb(t.ref)}</div>`:'<div class="mt2"><span>رقم المعاملة غير متوفر</span></div>'}</div>`;
+ const body=`<div class="r r2 ${e&&!bl?'entered':''}" style="${blBd(t)||(dis?'border:1.5px solid #e0b43a;':'')}"><div class="top"><span><span class="pill" style="color:${tag[1]};background:${tag[2]}">${tag[0]}</span>${late?`<span class="pill late">متأخرة ${lateTxt(ms)}</span>`:''}</span><span class="amt2">+ ${t.amount!=null?t.amount.toLocaleString('en'):'؟'} MRU</span></div><div class="nm2"><span>${esc(cleanNm(t.sender)||who)}${ph?' · <span dir="ltr">'+esc(ph)+'</span>':''}</span></div>${blWarn(t)}${e?'':hist(t)}<div class="mt2"><span>${esc(t.bank||'')} · ${ms?hm(ms):''}${e?' · شحنها: '+esc(t.enteredByName||'؟')+(t.enteredAt&&t.enteredAt.toMillis?' · '+hm(t.enteredAt.toMillis()):''):''}</span>${e&&!ret?`<button class="cpt" onclick="openProof('${esc(t.id)}')">إثبات</button>`:''}</div>${t.ref?`<div class="cl rfl"><span>رقم المعاملة: ${esc(t.ref)}</span>${cpb(t.ref)}</div>`:'<div class="mt2"><span>رقم المعاملة غير متوفر</span></div>'}</div>`;
  return e?body:`<div class="sw" data-id="${esc(t.id)}"><div class="hint">✓ تم الشحن</div>${body}</div>`}
 
 let allTx=[],ntMode='all',ntDay=mid(Date.now()),ntJump=false;
