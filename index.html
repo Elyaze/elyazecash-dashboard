@@ -77,7 +77,7 @@ nav .on svg{color:#fff;stroke:#fff}
  <div id="scanres"></div><h4>آخر الإيصالات</h4><div id="rclist"></div>
 </section>
 <section class="tab" id="t-bl"><div class="box" id="blbox"><div style="display:flex;justify-content:space-between;align-items:center"><b>القائمة السوداء</b><span id="blcount" style="font-size:12px;background:#fcebeb;color:#791f1f;padding:3px 10px;border-radius:20px">0 أرقام</span></div><div class="sub" style="direction:rtl;text-align:right;margin:4px 0 8px">أرقام المحتالين. تظهر على أي حوالة منها تحذير أحمر. لا يمنع الشحن.</div><input class="q" id="blp" type="tel" inputmode="numeric" placeholder="اكتب رقم الهاتف فقط" dir="ltr" style="margin-bottom:8px"><div class="sub" style="direction:rtl;text-align:right;margin-bottom:8px">يتعرف التطبيق على الاسم والمحفظة من حوالات هذا الرقم.</div><button class="big" style="margin:0 0 8px" onclick="blAdd()">إضافة</button></div><div id="bllist"></div></section>
-<section class="tab" id="t-rp"><div class="box" id="capbox"></div><div id="sal"></div><div id="hov"></div><div id="rep" style="display:none"></div></section>
+<section class="tab" id="t-rp"><div class="box" id="wmbox"></div><div class="box" id="capbox"></div><div id="sal"></div><div id="hov"></div><div id="rep" style="display:none"></div></section>
 <section class="tab" id="t-st"><div class="box" id="me"></div><div class="box" id="devbox"></div><div class="box" id="wipebox" style="display:none"><b>مسح بيانات التجربة</b><div class="sub" style="direction:rtl;text-align:right;margin:4px 0 10px">يمسح التسليمات والإشعارات والصفحة الرئيسية والسجل. لا رجعة فيه. لا يمسح رأس المال ولا الحسابات.</div><button class="big" style="background:#fbe3e3;color:#a32d2d;margin:0" onclick="wipeAll()">مسح البيانات</button></div><button class="big" style="background:var(--r)" onclick="auth.signOut()">تسجيل الخروج</button></section>
 </main>
 <nav id="nav"></nav>
@@ -338,11 +338,61 @@ auth.onAuthStateChanged(async u=>{
   unsub.push(db.collection('logs').orderBy('at','desc').limit(50).onSnapshot(s=>{logs=s.docs.map(d=>d.data());drawLogs()}));
   unsub.push(db.collection('receipts').orderBy('at','desc').limit(30).onSnapshot(s=>{$('rclist').innerHTML=s.docs.map(d=>{const r=d.data();return `<div class="it entered"><div class="amt" style="text-decoration:none;color:inherit">${esc(r.amounts&&r.amounts[0])} MRU</div><div class="sub" style="direction:rtl">${fmt(r.at)} · ${esc(r.byName)} · ${esc(r.mode)}</div></div>`}).join('')}));
   unsub.push(db.collection('settings').doc('main').onSnapshot(d=>{capital=d.exists&&d.data().capital!=null?Number(d.data().capital):null;drawHov()},()=>{}));
-  unsub.push(db.collection('handovers').orderBy('at','desc').limit(60).onSnapshot(sn=>{handovers=sn.docs.map(d=>{const x=d.data(),bm=(x.balances||{}),o={};for(const k in bm)o[k]=bm[k];return {...x,balances:o}});drawHov()},()=>{}));
+  unsub.push(db.collection('handovers').orderBy('at','desc').limit(60).onSnapshot(sn=>{handovers=sn.docs.map(d=>{const x=d.data(),bm=(x.balances||{}),o={};for(const k in bm)o[k]=bm[k];return {...x,balances:o}});drawHov();drawWM()},()=>{}));
   unsub.push(db.collection('devices').doc('samsung-tab').onSnapshot(d=>{dev=d.data()||null;updateDev()}));
 });
 async function sha(buf){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(b=>b.toString(16).padStart(2,'0')).join('')}
 let cur=null;
+
+/* ===== مطابقة صور الموظفين (واتساب) مع آخر تسليم ===== */
+const WM_APPS=['bankily','sedad','masrivi','bimbank','mobcash','teamcash'];
+let wmW=WORKERS[0],wmRes={},wmBusy=false,wmCash='';
+const WM_NUM=/(\d{1,3}(?:[ .,\u00a0]\d{3})*[.,]\d{2})/;
+function wmNumber(s){const t=s.replace(/\u00a0/g,'').replace(/ /g,'');const m=t.match(/^(\d+(?:[.,]\d{3})*)[.,](\d{2})$/);return m?parseFloat(m[1].replace(/[.,]/g,'')+'.'+m[2]):null}
+function wmAfter(x,re){const a=re.exec(x);if(!a)return null;const n=WM_NUM.exec(x.slice(a.index+a[0].length));if(!n||n.index>80)return null;return wmNumber(n[1])}
+function wmSolde(x){let v=wmAfter(x,/solde/i);if(v!=null)return v;const a=/solde/i.exec(x);if(!a)return null;const g=new RegExp(WM_NUM.source,'g');let m,best=null,bd=200;while((m=g.exec(x))){const d=m.index<a.index?a.index-(m.index+m[0].length):m.index-(a.index+a[0].length);if(d<bd){const c=wmNumber(m[1]);if(c!=null){best=c;bd=d}}}return best}
+function wmParse(app,x){
+ let v=null,m;
+ switch(app){
+  case 'bankily':if(/solde|limit|bimbank|masr/i.test(x))return{err:'ليست Bankily'};m=x.match(new RegExp('MRU\\s*'+WM_NUM.source));if(m)v=wmNumber(m[1]);break;
+  case 'sedad':if(/bimbank|limit|PDV|EPOS/i.test(x)||!/Ma banque|Paiements|Transactions QR|Retraits/i.test(x))return{err:'ليست Sedad'};v=wmSolde(x);break;
+  case 'masrivi':if(!/Masr|Relev|Agences/i.test(x))return{err:'ليست Masrivi'};m=x.match(new RegExp(WM_NUM.source+'\\s*MRU'));if(m)v=wmNumber(m[1]);break;
+  case 'bimbank':if(!/bimbank|Bienven|Historique des transactions/i.test(x))return{err:'ليست Bimbank'};v=wmSolde(x);break;
+  case 'mobcash':if(!/EPOS\s*limit/i.test(x))return{err:'ليست Mobcash'};v=wmAfter(x,/EPOS\s*limit/i);break;
+  case 'teamcash':if(!/Limite\s+du\s+PDV/i.test(x))return{err:'ليست Teamcash'};v=wmAfter(x,/Limite\s+du\s+PDV/i);break}
+ return v==null?{err:'لم يُقرأ الرقم بوضوح'}:{v}}
+async function wmScan(files){
+ if(!files||!files.length)return;wmBusy=true;wmRes={};drawWM();
+ for(const f of files){
+  try{const {data}=await Tesseract.recognize(f,'eng+fra');let hit=null,lastErr='لم يُعرف التطبيق';
+   for(const a of WM_APPS){const r=wmParse(a,data.text);if(r.v!=null){hit=[a,r.v];break}if(r.err&&!/^ليست/.test(r.err))lastErr=r.err}
+   if(hit){if(wmRes[hit[0]]!=null&&wmRes[hit[0]].v!==hit[1])wmRes[hit[0]]={err:'صورتان مختلفتان لنفس التطبيق'};else wmRes[hit[0]]={v:hit[1]}}
+   else wmRes['_'+Object.keys(wmRes).length]={err:lastErr}}
+  catch(e){wmRes['_'+Object.keys(wmRes).length]={err:'تعذّرت القراءة'}}
+  drawWM()}
+ wmBusy=false;drawWM()}
+function drawWM(){
+ const el=$('wmbox');if(!el)return;
+ const h=handovers.find(x=>x.worker===wmW),nf=v=>Number(v).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
+ let body='';
+ if(!h)body='<div class="sub" style="direction:rtl">لا يوجد تسليم مسجّل لهذا الموظف بعد.</div>';
+ else{
+  let bad=0,miss=0;
+  const rows=WM_APPS.map(a=>{const mine=h.balances&&h.balances[a]!=null?Number(h.balances[a]):null,r=wmRes[a];let c1,c3;
+   if(!r){c1='<span style="color:#8a97ad">—</span>';c3='<span style="color:#8a97ad">لا صورة</span>';miss++}
+   else if(r.err){c1='<span style="color:#8a6d00">لم يُقرأ</span>';c3='<span style="color:#8a6d00">راجع يدوياً</span>';bad++}
+   else{c1=nf(r.v);const d=mine==null?null:r.v-mine;if(d==null){c3='—'}else if(Math.abs(d)<0.005)c3='<span style="color:#1f7a55">✓</span>';else{bad++;c3=`<span style="color:#c0392b">${d>0?'+':'−'}${nf(Math.abs(d))}</span>`}}
+   return `<div style="display:flex;font-size:13px;padding:7px 0;border-bottom:1px solid #f0f3f9"><span style="flex:1.2">${APPN[a]}</span><span style="flex:1;text-align:left" dir="ltr">${c1}</span><span style="flex:1;text-align:left" dir="ltr">${mine==null?'—':nf(mine)}</span><span style="flex:.9;text-align:left" dir="ltr">${c3}</span></div>`}).join('');
+  const cm=wmCash===''?null:Number(wmCash),mc=Number(h.cash||0);let cd='<span style="color:#8a97ad">أدخل</span>';
+  if(cm!=null&&!isNaN(cm)){const d=cm-mc;if(Math.abs(d)<0.005)cd='<span style="color:#1f7a55">✓</span>';else{bad++;cd=`<span style="color:#c0392b">${d>0?'+':'−'}${nf(Math.abs(d))}</span>`}}
+  const extra=Object.keys(wmRes).filter(k=>k[0]==='_').map(k=>`<div class="warn" style="margin-top:6px">صورة لم تُعرف: ${esc(wmRes[k].err)}</div>`).join('');
+  body=`<div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0"><b style="font-size:14px">${esc(wmW)} · آخر تسليم ${h.at&&h.at.toDate?fmt(h.at):''}</b><span style="font-size:12px;padding:3px 12px;border-radius:999px;${bad?'background:#fdf3d8;color:#8a6d00':'background:#e6f2ea;color:#1f7a55'}">${Object.keys(wmRes).length?(bad?'فرق أو مراجعة في '+bad:'مطابق ✓'):'اختر الصور'}</span></div>
+  <div style="display:flex;font-size:11px;color:#6f7f99;padding-bottom:4px;border-bottom:1px solid #e3e9f3"><span style="flex:1.2">التطبيق</span><span style="flex:1;text-align:left">في الصورة</span><span style="flex:1;text-align:left">في التسليم</span><span style="flex:.9;text-align:left">الفرق</span></div>${rows}
+  <div style="display:flex;align-items:center;font-size:13px;padding:7px 0"><span style="flex:1.2">كاش</span><span style="flex:1;text-align:left"><input type="number" inputmode="decimal" dir="ltr" placeholder="من رسالته" value="${esc(wmCash)}" oninput="wmCash=this.value;drawWM()" style="width:90px;padding:4px 6px;border:1px solid #dfe5f0;border-radius:8px;font:inherit;font-size:13px"></span><span style="flex:1;text-align:left" dir="ltr">${nf(mc)}</span><span style="flex:.9;text-align:left" dir="ltr">${cd}</span></div>${extra}
+  <div class="sub" style="direction:rtl;margin-top:6px">أي فرق يظهر بالأحمر ولا يُعدَّل شيء تلقائياً: أنت تقرر. الرقم الذي لم يُقرأ بوضوح لا يُحسب مطابقاً.</div>`}
+ el.innerHTML=`<b style="font-size:15px">مطابقة ما لدى الموظف</b><div style="display:flex;gap:6px;margin:10px 0">${WORKERS.map(w=>`<button onclick="wmW='${w}';wmRes={};wmCash='';drawWM()" style="flex:1;border:0;border-radius:10px;padding:8px;font:inherit;font-size:13px;${w===wmW?'background:#2f4b82;color:#fff':'background:#f3f6fb;color:#1e2a44'}">${w}</button>`).join('')}</div>
+ <input type="file" id="wmfile" accept="image/*" multiple style="display:none" onchange="wmScan(Array.from(this.files));this.value=''">
+ <button onclick="$('wmfile').click()" ${wmBusy?'disabled':''} style="width:100%;border:0;border-radius:12px;padding:10px;background:#dfe7f5;color:#2f4b82;font:inherit;font-size:14px">${wmBusy?'جارٍ قراءة الصور…':'اختر الصور التي أرسلها عبر واتساب'}</button>${body}`}
 async function scan(file){
   if(!file)return;const out=$('scanres');out.innerHTML='<div class="box">جارٍ قراءة الإيصال…</div>';
   try{
