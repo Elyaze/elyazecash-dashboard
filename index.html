@@ -70,7 +70,7 @@ function drawChips(){$('chips').innerHTML=chips.map(([k,n])=>`<button class="${f
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function fmt(ts){return ts&&ts.toDate?ts.toDate().toLocaleString('ar',{dateStyle:'short',timeStyle:'short'}):''}
 function item(t,raw){return `<div class="it ${t.status}"><span class="tag ${t.status}">${ST[t.status]}</span><div class="amt">${t.amount!=null?t.amount.toLocaleString('en'):'؟'} MRU</div>
-<div class="sub">${esc(t.bank)} · ${esc(t.account||'')} · ${esc(t.sender||'—')} ${esc(t.phone||'')}</div><div class="sub">${esc(t.ref||'بدون مرجع')}</div><div class="sub">${fmt(t.occurredAt)}${t.enteredByName?' · '+esc(t.enteredByName):''}</div>${raw?`<div class="sub" style="white-space:pre-wrap">${esc(t.raw)}</div>`:''}</div>`}
+<div class="sub">${esc(t.bank)} · ${esc(t.account||'')} · ${esc(t.sender||'—')} ${esc(t.phone||'')}</div><div class="sub" style="font-weight:700;color:var(--tx,inherit)">رقم المعاملة: ${esc(t.ref||'غير متوفر')}</div><div class="sub">${fmt(t.occurredAt)}${t.enteredByName?' · '+esc(t.enteredByName):''}</div>${raw?`<div class="sub" style="white-space:pre-wrap">${esc(t.raw)}</div>`:''}</div>`}
 function render(){
   drawChips();
   const c=s=>transfers.filter(t=>t.status===s).length;
