@@ -212,17 +212,19 @@ async function saveCap(){const v=parseFloat($('cap').value);if(!(v>0)){toast('ا
  if(!confirm('تأكيد رأس المال: '+nfm(v)+' MRU؟ سيُحسب عليه كل التسليمات.'))return;
  try{await db.collection('settings').doc('main').set({capital:v});capEdit=false;toast('تم الحفظ')}catch(e){toast('تعذر الحفظ')}}
 function editCap(){if(!isAdmin())return;if(!confirm('تغيير رأس المال يغيّر حساب كل العمليات. متابعة؟'))return;capEdit=true;drawCap()}
+const totOf=h=>Object.values(h.balances||{}).reduce((x,y)=>x+Number(y||0),0)+Number(h.cash||0);
+const curCap=()=>handovers.length?totOf(handovers[0]):capital;
 function drawCap(){const el=$('capbox');if(!el)return;
  const inp='<div style="display:flex;gap:8px;margin-top:8px"><input id="cap" type="text" inputmode="decimal" placeholder="مثال: 281441.19" style="flex:1;margin:0"><button class="big" style="width:auto;padding:0 18px;margin:0" onclick="saveCap()">حفظ</button></div>';
  el.className=(capital==null||(capEdit&&isAdmin()))?'box':'';
  if(capital==null)el.innerHTML='<b>رأس المال (MRU)</b>'+(isAdmin()?inp:'<div class="sub" style="direction:rtl;text-align:right">لم يحدده المدير بعد</div>');
  else if(capEdit&&isAdmin())el.innerHTML='<b>تعديل رأس المال (MRU)</b>'+inp;
- else el.innerHTML=`<div style="background:linear-gradient(135deg,#2f6fe4,#5b8def);border-radius:22px;padding:16px;color:#fff;box-shadow:0 4px 14px rgba(47,111,228,.25)"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:13px;opacity:.9">رأس المال</div>${isAdmin()?'<button onclick="editCap()" style="border:0;background:rgba(255,255,255,.25);color:#fff;font:inherit;font-size:12px;padding:5px 14px;border-radius:14px">تعديل</button>':'<span style="font-size:11px;background:rgba(255,255,255,.22);padding:4px 10px;border-radius:12px">🔒 مقفل</span>'}</div><div style="font-size:28px;font-weight:700;margin-top:6px" dir="ltr">${nfm(capital)} <span style="font-size:14px;opacity:.9">MRU</span></div></div>`}
+ else el.innerHTML=`<div style="background:linear-gradient(135deg,#2f6fe4,#5b8def);border-radius:22px;padding:16px;color:#fff;box-shadow:0 4px 14px rgba(47,111,228,.25)"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:13px;opacity:.9">رأس المال</div>${isAdmin()?'<button onclick="editCap()" style="border:0;background:rgba(255,255,255,.25);color:#fff;font:inherit;font-size:12px;padding:5px 14px;border-radius:14px">تعديل</button>':'<span style="font-size:11px;background:rgba(255,255,255,.22);padding:4px 10px;border-radius:12px">🔒 مقفل</span>'}</div><div style="font-size:28px;font-weight:700;margin-top:6px" dir="ltr">${nfm(curCap())} <span style="font-size:14px;opacity:.9">MRU</span></div>${handovers.length?`<div style="font-size:11px;opacity:.85;margin-top:4px">يتحدّث بعد كل تسليم · الرأس الأول: ${nfm(capital)}</div>`:""}</div>`}
 function drawHov(){
  if(!($('cap')&&document.activeElement===$('cap')))drawCap();
  const COL={bankily:'#e8b923',sedad:'#2f6fe4',masrivi:'#1D9E75',bimbank:'#8a5cd6',mobcash:'#e2552d',teamcash:'#1aa0c8'};
  $('hov').innerHTML=handovers.map(h=>{const b=h.balances||{},sum=Object.values(b).reduce((x,y)=>x+Number(y||0),0),cash=Number(h.cash||0);
-  const have=capital!=null,diff=have?cash-(capital-sum):null;
+  const ix=handovers.indexOf(h),pv=handovers[ix+1],base=pv?totOf(pv):(handovers.length>=60?null:capital),have=base!=null,diff=have?(sum+cash)-base:null;
   const pill=(t,bg,c)=>`<span style="font-size:13px;padding:5px 12px;border-radius:14px;background:${bg};color:${c};white-space:nowrap">${t}</span>`;
   const d=diff==null?'':(Math.abs(diff)<0.005?pill('مطابق','#dff4ea','#0F6E56'):diff<0?pill('نقص '+nfm(-diff),'#fbe3e3','#a32d2d'):pill('زيادة '+nfm(diff),'#fff4d6','#8a6d00'));
   const nm=h.worker||'؟',ah=nm==='أحمد';
