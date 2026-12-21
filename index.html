@@ -29,7 +29,7 @@ input{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;marg
 .logo{display:inline-flex;width:32px;height:32px;border-radius:9px;background:var(--n);color:#fff;align-items:center;justify-content:center;margin-left:8px;font-size:17px}
 .strip{display:flex;gap:5px;margin-bottom:6px;align-items:center}.strip .d{flex:1;text-align:center;background:#fff;border:1px solid var(--bd);border-radius:10px;padding:3px 0;color:var(--tx)}
 .strip .d small{display:block;font-size:10px;color:#8e9bb3}.strip .d b{font-size:13px}.strip .d.on{background:var(--n);border-color:var(--n);color:#fff}.strip .d.on small{color:#c9d6f0}
-.calb{width:38px;height:38px;border-radius:10px;border:0;background:#e3eaf6;font-size:19px;flex:none}
+.calb{width:38px;height:38px;border-radius:10px;border:0;background:#e3eaf6;flex:none;display:inline-flex;align-items:center;justify-content:center;padding:0}
 .q{width:100%;height:36px;padding:0 12px;border:1px solid var(--bd);border-radius:10px;margin-bottom:6px;font-size:13px;background:#fff}
 .pl{display:flex;gap:5px;margin-bottom:6px;overflow-x:auto}.pl button{border:0;border-radius:999px;padding:6px 11px;font-size:13px;white-space:nowrap;background:#fff;color:#4a5b7a}
 .pl .a{background:var(--n);color:#fff}.pl .y{background:#fff4d6;color:#7a5a00}.pl .g{background:#e3f4ec;color:#1f7a55}.pl .y.a,.pl .g.a{background:var(--n);color:#fff}
@@ -48,7 +48,7 @@ input{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;marg
 .cg{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}.cg small{font-size:11px;color:#8e9bb3;padding:4px 0}.cg button{border:0;background:none;height:42px;border-radius:10px;font-size:14px;position:relative}
 .cg button.sel{background:var(--n);color:#fff}.cg button.td{outline:1px solid var(--n)}.cg button.hd::after{content:"";position:absolute;bottom:5px;left:50%;margin-left:-3px;width:6px;height:6px;border-radius:3px;background:var(--g)}.cg button.sel.hd::after{background:#fff}
 nav .on{color:var(--n)!important}
-.cl{display:flex;align-items:center;gap:8px;margin-top:12px}.cl+.cl{margin-top:14px}.cl span{flex:1;font-size:14px;font-weight:700}.cb{width:36px;height:36px;border-radius:10px;border:0;background:#e3eaf6;font-size:18px;flex:none}
+.cl{display:flex;align-items:center;gap:8px;margin-top:12px}.cl+.cl{margin-top:14px}.cl span{flex:1;font-size:14px;font-weight:700}.cb{width:36px;height:36px;border-radius:10px;border:0;background:#e3eaf6;flex:none;display:inline-flex;align-items:center;justify-content:center;padding:0}
 .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#1e2a44;color:#fff;padding:8px 16px;border-radius:999px;font-size:13px;display:none;z-index:20}
 </style>
 </head>
@@ -104,7 +104,7 @@ const isE=t=>t.status==='entered';
 function cp(v){const done=()=>{const e=$('toast');e.style.display='block';clearTimeout(cp.t);cp.t=setTimeout(()=>e.style.display='none',1400)};
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done,()=>fb(v,done))}else fb(v,done)}
 function fb(v,done){const a=document.createElement('textarea');a.value=v;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();done()}
-const cpb=v=>`<button class="cb" onclick="cp('${String(v).replace(/[^\w.-]/g,'')}')">📋</button>`;
+const cpb=v=>`<button class="cb" onclick="cp('${String(v).replace(/[^\w.-]/g,'')}')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2f4b82" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg></button>`;
 function row(t){const e=isE(t),who=t.sender||t.phone||'مرسل غير معروف',ms=tms(t);
  return `<div class="r ${e?'entered':''}"><div class="top"><span class="pill">${e?'تم الشحن ✓':'لم تشحن'}</span><span class="amt2">${t.amount!=null?t.amount.toLocaleString('en'):'؟'} MRU</span></div><div class="nm">${esc(who)}</div><div class="cl"><span class="rf2">${t.ref?'رقم المعاملة: '+esc(t.ref):'رقم المعاملة غير متوفر'}</span>${t.ref?cpb(t.ref):''}</div>${t.phone?`<div class="cl"><span class="rf2">الهاتف: ${esc(t.phone)}</span>${cpb(t.phone)}</div>`:''}<div class="mt">${ms?hm(ms):''}${e?' · شحنها: '+esc(t.enteredByName||'؟')+(t.enteredAt&&t.enteredAt.toMillis?' · '+hm(t.enteredAt.toMillis()):''):''}</div></div>`}
 function closeCal(){$('ov').classList.remove('show')}
@@ -121,7 +121,7 @@ function drawCal(){
 function render(){
   const today=mid(Date.now());let end=today;if(!allDates&&dayStart<addD(today,-4))end=Math.min(today,addD(dayStart,2));
   let st='';for(let k=4;k>=0;k--){const d=addD(end,-k),on=!allDates&&d===dayStart;st+=`<button class="d ${on?'on':''}" style="font:inherit" onclick="pick(${d})"><small>${new Date(d).getDate()}</small><b>${d===today?'اليوم':DAYS[new Date(d).getDay()]}</b></button>`}
-  $('strip').innerHTML=st+'<button class="calb" onclick="openCal()">📅</button>';
+  $('strip').innerHTML=st+'<button class="calb" onclick="openCal()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2f4b82" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>';
   const q=($('q').value||'').trim().toLowerCase(),searching=!!q,all=allDates||searching;
   const inR=transfers.filter(t=>all||(tms(t)>=dayStart&&tms(t)<addD(dayStart,1)));
   const P=inR.filter(t=>!isE(t)).length,E=inR.filter(isE).length;
