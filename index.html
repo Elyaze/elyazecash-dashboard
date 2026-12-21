@@ -68,10 +68,9 @@ nav .on{color:var(--n)!important}
 <section class="tab show" id="t-home">
  <div class="banner" id="banner"></div><div class="newbar" id="newbar"></div>
  <div class="strip" id="strip"></div>
- <input class="q" id="q" placeholder="ابحث بالمبلغ أو رقم المعاملة أو الاسم" oninput="render()">
  <div class="pl" id="pl"></div><div class="tot" id="tot"></div><div id="list"></div>
 </section>
-<section class="tab" id="t-nt"><div id="ntlist"></div></section>
+<section class="tab" id="t-nt"><input class="q" id="nq" placeholder="ابحث بالمبلغ أو رقم المعاملة أو الاسم" oninput="render()"><div id="ntlist"></div></section>
 <section class="tab" id="t-rc">
  <input type="file" id="file" accept="image/*" style="display:none" onchange="scan(this.files[0])">
  <button class="big" onclick="document.getElementById('file').click()">فحص إيصال جديد</button>
@@ -106,7 +105,7 @@ go('home');
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function fmt(ts){return ts&&ts.toDate?ts.toDate().toLocaleString('ar',{dateStyle:'short',timeStyle:'short'}):''}
 function item(t,raw){return `<div class="it ${t.status}"><span class="tag ${t.status}">${ST[t.status]}</span><div class="amt">${t.amount!=null?t.amount.toLocaleString('en'):'؟'} MRU</div>
-<div class="sub">${esc(t.bank)} · ${esc(t.account||'')} · ${esc(t.sender||'—')} ${esc(t.phone||'')}</div><div class="sub" style="font-weight:700;color:var(--tx,inherit)">رقم المعاملة: ${esc(t.ref||'غير متوفر')}</div><div class="sub">${fmt(t.occurredAt)}${t.enteredByName?' · '+esc(t.enteredByName):''}</div>${raw?`<div class="sub" style="white-space:pre-wrap">${esc(t.raw)}</div>`:''}</div>`}
+<div class="sub">${esc(t.bank)} · ${esc(t.account||'')} · ${esc(t.sender||'—')} ${esc(t.phone||'')}</div><div class="cl"><span class="rf2" style="font-weight:700">رقم المعاملة: ${esc(t.ref||'غير متوفر')}</span>${t.ref?cpb(t.ref):''}</div>${t.phone?`<div class="cl"><span class="rf2">الهاتف: ${esc(t.phone)}</span>${cpb(t.phone)}</div>`:''}<div class="sub">${fmt(t.occurredAt)}${t.enteredByName?' · '+esc(t.enteredByName):''}</div>${raw?`<div class="sub" style="white-space:pre-wrap">${esc(t.raw)}</div>`:''}</div>`}
 const isE=t=>t.status==='entered';
 const OWN='36563666';
 function isOut(t){
@@ -122,7 +121,7 @@ const cpb=v=>`<button class="cb" onclick="cp('${String(v).replace(/[^\w.-]/g,'')
 const LATE=30*60000;
 function lateTxt(ms){const m=Math.floor((Date.now()-ms)/60000);return m>=60?Math.floor(m/60)+' س':m+' د'}
 function row(t){const e=isE(t),who=t.sender||t.phone||'مرسل غير معروف',ms=tms(t),late=!e&&ms&&Date.now()-ms>LATE;
- const body=`<div class="r ${e?'entered':''}"><div class="top"><span><span class="pill">${e?'تم الشحن ✓':'لم تشحن'}</span>${late?`<span class="pill late">متأخرة ${lateTxt(ms)}</span>`:''}</span><span class="amt2">${t.amount!=null?t.amount.toLocaleString('en'):'؟'} MRU</span></div><div class="nm">${esc(who)}</div><div class="cl"><span class="rf2">${t.ref?'رقم المعاملة: '+esc(t.ref):'رقم المعاملة غير متوفر'}</span>${t.ref?cpb(t.ref):''}</div>${t.phone?`<div class="cl"><span class="rf2">الهاتف: ${esc(t.phone)}</span>${cpb(t.phone)}</div>`:''}<div class="mt">${ms?hm(ms):''}${e?' · شحنها: '+esc(t.enteredByName||'؟')+(t.enteredAt&&t.enteredAt.toMillis?' · '+hm(t.enteredAt.toMillis()):''):''}</div></div>`;
+ const body=`<div class="r ${e?'entered':''}"><div class="top"><span><span class="pill">${e?'تم الشحن ✓':'لم تشحن'}</span>${late?`<span class="pill late">متأخرة ${lateTxt(ms)}</span>`:''}</span><span class="amt2">${t.amount!=null?t.amount.toLocaleString('en'):'؟'} MRU</span></div><div class="nm">${esc(who)}</div><div class="cl"><span class="rf2">${t.ref?'رقم المعاملة: '+esc(t.ref):'رقم المعاملة غير متوفر'}</span></div>${t.phone?`<div class="cl"><span class="rf2">الهاتف: ${esc(t.phone)}</span></div>`:''}<div class="mt">${ms?hm(ms):''}${e?' · شحنها: '+esc(t.enteredByName||'؟')+(t.enteredAt&&t.enteredAt.toMillis?' · '+hm(t.enteredAt.toMillis()):''):''}</div></div>`;
  return e?body:`<div class="sw" data-id="${esc(t.id)}"><div class="hint">✓ تم الشحن</div>${body}</div>`}
 let ac=null;
 function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume()}
@@ -173,7 +172,7 @@ function render(){
   const today=mid(Date.now());let end=today;if(!allDates&&dayStart<addD(today,-4))end=Math.min(today,addD(dayStart,2));
   let st='';for(let k=4;k>=0;k--){const d=addD(end,-k),on=!allDates&&d===dayStart;st+=`<button class="d ${on?'on':''}" style="font:inherit" onclick="pick(${d})"><small>${new Date(d).getDate()}</small><b>${d===today?'اليوم':DAYS[new Date(d).getDay()]}</b></button>`}
   $('strip').innerHTML=st+'<button class="calb" onclick="openCal()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2f4b82" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>';
-  const q=($('q').value||'').trim().toLowerCase(),searching=!!q,all=allDates||searching;
+  const q='',all=allDates;
   const inR=transfers.filter(t=>all||(tms(t)>=dayStart&&tms(t)<addD(dayStart,1)));
   const P=inR.filter(t=>!isE(t)).length,E=inR.filter(isE).length;
   $('pl').innerHTML=[['all','الكل '+(P+E),'a'],['pending','لم تشحن '+P,'y'],['entered','تم الشحن '+E,'g']].map(([k,n,c])=>`<button class="${c} ${filter===k?'a':''}" onclick="filter='${k}';render()">${n}</button>`).join('')+`<button class="dd ${allDates?'a':''}" onclick="setAll()">كل التواريخ</button>`;
@@ -183,7 +182,7 @@ function render(){
   if(q)rows=rows.filter(t=>[t.ref,String(t.amount??''),t.phone,t.sender,t.account].some(v=>String(v||'').toLowerCase().includes(q)));
   let h='',last=-1;rows.forEach((t,i)=>{const d=mid(tms(t));if(d!==last){last=d;const c=all?rows.filter(x=>mid(tms(x))===d).length:P+E;h+=`<div class="dh">${longDay(d)}<i></i><span>${c} معاملات</span></div>`}h+=row(t)});
   $('list').innerHTML=h||'<p style="color:var(--mu)">لا توجد تحويلات</p>';
-  $('ntlist').innerHTML=transfers.map(t=>item(t,true)).join('');
+  const nq=($('nq').value||'').trim().toLowerCase();$('ntlist').innerHTML=transfers.filter(t=>!nq||[t.ref,String(t.amount??''),t.phone,t.sender,t.account,t.raw].some(v=>String(v||'').toLowerCase().includes(nq))).map(t=>item(t,true)).join('');
   const by={};transfers.filter(isE).forEach(t=>{by[t.enteredByName||'؟']=(by[t.enteredByName||'؟']||0)+1});
   $('rep').innerHTML='<div class="box"><b>عدد الإدخالات لكل موظف</b>'+Object.entries(by).map(([n,v])=>`<div>${esc(n)}: ${v}</div>`).join('')+'</div><div class="box"><b>آخر العمليات</b><div id="logs"></div></div>';
   drawLogs();
