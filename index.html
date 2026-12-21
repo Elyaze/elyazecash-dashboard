@@ -323,7 +323,14 @@ function drawHov(){
   const st=(l,v)=>`<div style="background:#eaf1fd;border-radius:14px;padding:10px;text-align:center"><div style="font-size:11px;color:#185FA5">${l}</div><div style="font-size:14px;font-weight:600;color:#0C447C" dir="ltr">${v}</div></div>`;
   return `<div style="background:#fff;border-radius:22px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-top:12px"><div style="display:flex;align-items:center;gap:12px"><div style="width:44px;height:44px;border-radius:50%;background:${ah?'#dbe7fb':'#f7ead2'};color:${ah?'#185FA5':'#7a5410'};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;flex:none">${esc(nm.charAt(0))}</div><div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:600;color:#1a1d24">${esc(nm)} أرسل لقطاته</div><div style="font-size:12px;color:#6b7280">${fmt(h.at)} · ${esc(h.shift||'')}</div></div>${d}</div>`+
   `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">${tiles}</div>`+
-  `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">${st('مجموع الأرصدة',nfm(sum))}${st('الكاش الفعلي',nfm(cash))}</div></div>`}).join('')||'<div class="box" style="text-align:center;color:var(--mu)">لا توجد عمليات تسليم بعد</div>'}
+  `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">${st('مجموع الأرصدة',nfm(sum))}${st('الكاش الفعلي',nfm(cash))}</div>${isAdmin()&&h.id?`<div style="margin-top:10px"><button onclick="delHandover('${h.id}')" style="border:1px solid #f0c3bd;background:#fdf2f0;color:#c0392b;border-radius:999px;padding:6px 14px;font:inherit;font-size:12px">حذف هذا التسليم</button></div>`:''}</div>`}).join('')||'<div class="box" style="text-align:center;color:var(--mu)">لا توجد عمليات تسليم بعد</div>'}
+async function delHandover(id){
+ const h=handovers.find(x=>x.id===id);if(!h||!isAdmin())return;
+ if(!confirm('حذف تسليم '+(h.worker||'')+' '+fmt(h.at)+'؟\nيُحذف التسليم وبصمات صوره، ويستطيع العامل إرسال لقطاته من جديد. لا يمكن التراجع.'))return;
+ try{const b=db.batch();let n=0;
+  if(h.at){const sh=await db.collection('shots').where('at','==',h.at).get();sh.forEach(d=>{b.delete(d.ref);n++})}
+  b.delete(db.collection('handovers').doc(id));await b.commit();toast('تم حذف التسليم'+(n?' و'+n+' بصمة':''))}
+ catch(e){toast('تعذر الحذف: '+(e.code||e.message))}}
 let logs=[];function drawLogs(){const el=$('logs');if(el)el.innerHTML=logs.map(l=>`<div class="sub" style="direction:rtl">${fmt(l.at)} · ${esc(l.byName)} · ${esc(l.action)} · ${esc(l.amount)} MRU · ${esc(l.mode)}</div>`).join('')}
 async function doLogin(){try{await auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value)}catch(e){$('lerr').style.display='block';$('lerr').textContent='فشل الدخول'}}
 auth.onAuthStateChanged(async u=>{
@@ -339,7 +346,7 @@ auth.onAuthStateChanged(async u=>{
   unsub.push(db.collection('logs').orderBy('at','desc').limit(50).onSnapshot(s=>{logs=s.docs.map(d=>d.data());drawLogs()}));
   unsub.push(db.collection('receipts').orderBy('at','desc').limit(30).onSnapshot(s=>{$('rclist').innerHTML=s.docs.map(d=>{const r=d.data();return `<div class="it entered"><div class="amt" style="text-decoration:none;color:inherit">${esc(r.amounts&&r.amounts[0])} MRU</div><div class="sub" style="direction:rtl">${fmt(r.at)} · ${esc(r.byName)} · ${esc(r.mode)}</div></div>`}).join('')}));
   unsub.push(db.collection('settings').doc('main').onSnapshot(d=>{capital=d.exists&&d.data().capital!=null?Number(d.data().capital):null;drawHov()},()=>{}));
-  unsub.push(db.collection('handovers').orderBy('at','desc').limit(60).onSnapshot(sn=>{handovers=sn.docs.map(d=>{const x=d.data(),bm=(x.balances||{}),o={};for(const k in bm)o[k]=bm[k];return {...x,balances:o}});drawHov();drawWM()},()=>{}));
+  unsub.push(db.collection('handovers').orderBy('at','desc').limit(60).onSnapshot(sn=>{handovers=sn.docs.map(d=>{const x=d.data(),bm=(x.balances||{}),o={};for(const k in bm)o[k]=bm[k];return {...x,balances:o,id:d.id}});drawHov();drawWM()},()=>{}));
   unsub.push(db.collection('devices').doc('samsung-tab').onSnapshot(d=>{dev=d.data()||null;updateDev()}));
 });
 async function sha(buf){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(b=>b.toString(16).padStart(2,'0')).join('')}
