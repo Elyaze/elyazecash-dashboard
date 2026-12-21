@@ -224,7 +224,7 @@ function drawHov(){
  if(!($('cap')&&document.activeElement===$('cap')))drawCap();
  const COL={bankily:'#e8b923',sedad:'#2f6fe4',masrivi:'#1D9E75',bimbank:'#8a5cd6',mobcash:'#e2552d',teamcash:'#1aa0c8'};
  $('hov').innerHTML=handovers.map(h=>{const b=h.balances||{},sum=Object.values(b).reduce((x,y)=>x+Number(y||0),0),cash=Number(h.cash||0);
-  const ix=handovers.indexOf(h),pv=handovers[ix+1],base=pv?totOf(pv):(handovers.length>=60?null:capital),have=base!=null,diff=have?(sum+cash)-base:null;
+  const ix=handovers.indexOf(h),pv=handovers[ix+1],base=pv?totOf(pv)-Number(pv.cash||0):(handovers.length>=60?null:capital),have=base!=null,diff=have?(sum+cash)-base:null;
   const pill=(t,bg,c)=>`<span style="font-size:13px;padding:5px 12px;border-radius:14px;background:${bg};color:${c};white-space:nowrap">${t}</span>`;
   const d=diff==null?'':(Math.abs(diff)<0.005?pill('مطابق','#dff4ea','#0F6E56'):diff<0?pill('نقص '+nfm(-diff),'#fbe3e3','#a32d2d'):pill('زيادة '+nfm(diff),'#fff4d6','#8a6d00'));
   const nm=h.worker||'؟',ah=nm==='أحمد';
