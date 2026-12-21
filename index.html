@@ -10,7 +10,7 @@
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f6f9fd;color:var(--tx);padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 header{padding:calc(10px + env(safe-area-inset-top)) 14px 8px;font-weight:700;font-size:19px;color:var(--n);display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
 .dev{font-size:12px;font-weight:400;justify-self:end}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:5px;background:var(--r)}.dot.on{background:var(--g)}
-main{padding:14px}.tab{display:none}.tab.show{display:block}
+main{padding:14px}.tab{display:none}.tab.show{display:block;animation:tf .22s ease}@keyframes tf{from{opacity:0}to{opacity:1}}
 .cnt{display:flex;gap:8px;margin-bottom:12px}.cnt div{flex:1;border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}.cnt b{display:block;font-size:24px}
 .c-g b{color:var(--g)}.c-y b{color:var(--y)}.c-r b{color:var(--r)}
 button{font:inherit}.big{width:100%;padding:14px;border:0;border-radius:12px;background:var(--g);color:#fff;font-weight:700;font-size:17px;margin-bottom:12px}
@@ -19,8 +19,8 @@ button{font:inherit}.big{width:100%;padding:14px;border:0;border-radius:12px;bac
 .it.entered{border-right-color:var(--g)}.it.entered .amt{text-decoration:line-through;color:var(--mu)}.it.review{border-right-color:var(--r)}
 .amt{font-size:19px;font-weight:700}.sub{font-size:12px;color:var(--mu);margin-top:3px;direction:ltr;text-align:right}
 .tag{font-size:11px;padding:2px 8px;border-radius:10px;color:#fff;float:left}.tag.pending{background:var(--y)}.tag.entered{background:var(--g)}.tag.review{background:var(--r)}
-nav{position:fixed;bottom:calc(6px + env(safe-area-inset-bottom));left:10px;right:10px;height:84px;display:block}nav svg.bg{position:absolute;left:0;top:0;width:100%;height:84px;filter:drop-shadow(0 2px 6px rgba(47,75,130,.12))}nav .ni{position:absolute;top:0;height:84px;width:25%;border:0;background:none;padding:0;font:inherit}nav .ni svg{position:absolute;left:50%;width:24px;height:24px;margin-left:-12px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}nav .ni span{position:absolute;left:0;right:0;bottom:9px;font-size:11px;text-align:center}
-nav .ni{color:#6b7690}nav .on{color:#1c2f57;font-weight:700}
+nav{position:fixed;bottom:calc(6px + env(safe-area-inset-bottom));left:10px;right:10px;height:84px;display:block}nav svg.bg{position:absolute;left:0;top:0;width:100%;height:84px;filter:drop-shadow(0 2px 6px rgba(47,75,130,.12))}nav .ni{position:absolute;top:0;height:84px;width:25%;border:0;background:none;padding:0;font:inherit}nav .ni svg{transition:top .28s cubic-bezier(.2,.8,.2,1),stroke .2s;position:absolute;left:50%;width:24px;height:24px;margin-left:-12px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}nav .ni span{position:absolute;left:0;right:0;bottom:9px;font-size:11px;text-align:center}
+nav .ni{color:#6b7690;transition:color .2s}nav .on{color:#1c2f57;font-weight:700}
 .box{border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
 .warn{background:#fdecec;color:var(--r);border-radius:10px;padding:10px;margin-bottom:10px}.okb{background:#e8f6ee;color:var(--g);border-radius:10px;padding:10px;margin-bottom:10px}
 input{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;margin-bottom:10px;font:inherit}
@@ -102,10 +102,17 @@ const tabs=[['home','الرئيسية'],['nt','الإشعارات'],['rp','ال�
 const IC={home:'<path d="M5 12l-2 0l9-9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path d="M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6"/>',nt:'<path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/>',rp:'<path d="M3 13a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/><path d="M15 9a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/><path d="M9 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/>',st:'<path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0-6 0"/>'};
 let curTab='home';
 $('nav').innerHTML='<svg class="bg" id="navbg"></svg>'+tabs.map(([k,n],i)=>`<button class="ni" id="n-${k}" style="right:${i*25}%" onclick="go('${k}')"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${n}</span></button>`).join('');
-function drawNav(){const nav=$('nav'),W=nav.offsetWidth||360,H=84,top=24,i=tabs.findIndex(t=>t[0]===curTab),cx=W-(i+.5)*W/4;
+let navCx=null,navAnim=0;
+function navPath(cx,W,H,top){return `M18,${top} L${cx-52},${top} C${cx-30},${top} ${cx-34},${top+28} ${cx},${top+28} C${cx+34},${top+28} ${cx+30},${top} ${cx+52},${top} L${W-18},${top} Q${W},${top} ${W},${top+18} L${W},${H-18} Q${W},${H} ${W-18},${H} L18,${H} Q0,${H} 0,${H-18} L0,${top+18} Q0,${top} 18,${top} Z`}
+function drawNav(){const nav=$('nav'),W=nav.offsetWidth||360,H=84,top=24,i=tabs.findIndex(t=>t[0]===curTab),to=W-(i+.5)*W/4;
  $('navbg').setAttribute('viewBox',`0 0 ${W} ${H}`);
- $('navbg').innerHTML=`<path fill="#fff" d="M18,${top} L${cx-52},${top} C${cx-30},${top} ${cx-34},${top+28} ${cx},${top+28} C${cx+34},${top+28} ${cx+30},${top} ${cx+52},${top} L${W-18},${top} Q${W},${top} ${W},${top+18} L${W},${H-18} Q${W},${H} ${W-18},${H} L18,${H} Q0,${H} 0,${H-18} L0,${top+18} Q0,${top} 18,${top} Z"/><circle cx="${cx}" cy="${top+2}" r="25" fill="#2f4b82"/>`;
- tabs.forEach(([k],j)=>{const ic=$('n-'+k).querySelector('svg');ic.style.top=(k===curTab?top+2-12:top+14)+'px'})}
+ tabs.forEach(([k])=>{$('n-'+k).querySelector('svg').style.top=(k===curTab?top+2-12:top+14)+'px'});
+ const paint=cx=>{$('navbg').innerHTML=`<path fill="#fff" d="${navPath(cx,W,H,top)}"/><circle cx="${cx}" cy="${top+2}" r="25" fill="#2f4b82"/>`};
+ cancelAnimationFrame(navAnim);
+ if(navCx===null){navCx=to;paint(to);return}
+ const from=navCx,t0=performance.now(),D=280;
+ const step=n=>{const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);navCx=from+(to-from)*e;paint(navCx);if(p<1)navAnim=requestAnimationFrame(step)};
+ navAnim=requestAnimationFrame(step)}
 function go(k){curTab=k;tabs.forEach(([t])=>{$('t-'+t).classList.toggle('show',t===k);$('n-'+t).classList.toggle('on',t===k)});drawNav()}
 addEventListener('resize',drawNav);
 go('home');
