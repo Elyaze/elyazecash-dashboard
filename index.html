@@ -262,6 +262,7 @@ const blOf=t=>{const n=blN(t.phone);return n.length===8&&bl[n]!==undefined?bl[n]
 const blWarn=t=>{const r=blOf(t);if(r===null)return '';const x=[t.sender,WL[t.bank]||t.bank,r.r].filter(Boolean).join(' · ');return `<div style="margin-top:6px;background:#fcebeb;color:#a32d2d;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700">⚠ تحذير: رقم في القائمة السوداء${x?' · '+esc(x):''}</div>`};
 const blBd=t=>blOf(t)===null?'':'border:1.5px solid #e24b4a;';
 function blInfo(k){const l=transfers.filter(t=>blN(t.phone)===k).sort((a,b)=>tms(b)-tms(a));return {n:l.length,name:l.length?(l[0].sender||''):'',bank:l.length?l[0].bank:''}}
+const isSup=t=>{if(!isOut(t)||!t.raw)return false;const m=/(?:المستفيد|المستلم)\s*[:：]?\s*[^\r\n]*(?:\r?\n[^\r\n]*)?/.exec(t.raw);return !!m&&/\d{12,}/.test(m[0])};
 const cleanNm=x=>(x||'').replace(/[,،]?\s*\d{6,}\s*$/,'').trim();
 function drawBl(){const el=$('bllist');if(!el)return;const ks=Object.keys(bl).sort((a,b)=>(bl[b].t||0)-(bl[a].t||0));
  const cn=$('blcount');if(cn)cn.textContent=ks.length+' أرقام';
@@ -325,7 +326,7 @@ auth.onAuthStateChanged(async u=>{
   $('login').style.display='none';$('app').style.display='block';
   $('me').innerHTML=`<b>${esc(me.name||u.email)}</b><div class="sub" style="direction:rtl">${esc(me.role)}</div>`;
   drawCap();$('wipebox').style.display=isAdmin()?'block':'none';drawBl();
-  unsub.push(db.collection('transfers').orderBy('occurredAt','desc').limit(300).onSnapshot(s=>{if(!first)s.docChanges().forEach(c=>{if(c.type==='added'&&c.doc.data().status!=='entered'&&!isOut(c.doc.data()))showNew(c.doc.data())});first=false;allTx=s.docs.map(d=>({id:d.id,...d.data()}));transfers=allTx.filter(t=>!isOut(t));render();drawBl()}));
+  unsub.push(db.collection('transfers').orderBy('occurredAt','desc').limit(300).onSnapshot(s=>{if(!first)s.docChanges().forEach(c=>{if(c.type==='added'&&c.doc.data().status!=='entered'&&!isOut(c.doc.data()))showNew(c.doc.data())});first=false;allTx=s.docs.map(d=>({id:d.id,...d.data()})).filter(t=>!isSup(t));transfers=allTx.filter(t=>!isOut(t));render();drawBl()}));
   unsub.push(db.collection('blacklist').onSnapshot(sn=>{bl={};sn.docs.forEach(d=>{const x=d.data();bl[d.id]={r:x.reason||'',n:x.name||'',b:x.bank||'',t:x.createdAt&&x.createdAt.toMillis?x.createdAt.toMillis():0}});drawBl();render()},()=>{}));
   unsub.push(db.collection('logs').orderBy('at','desc').limit(50).onSnapshot(s=>{logs=s.docs.map(d=>d.data());drawLogs()}));
   unsub.push(db.collection('receipts').orderBy('at','desc').limit(30).onSnapshot(s=>{$('rclist').innerHTML=s.docs.map(d=>{const r=d.data();return `<div class="it entered"><div class="amt" style="text-decoration:none;color:inherit">${esc(r.amounts&&r.amounts[0])} MRU</div><div class="sub" style="direction:rtl">${fmt(r.at)} · ${esc(r.byName)} · ${esc(r.mode)}</div></div>`}).join('')}));
