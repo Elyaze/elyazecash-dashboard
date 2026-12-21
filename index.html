@@ -213,7 +213,7 @@ async function saveCap(){const v=parseFloat($('cap').value);if(!(v>0)){toast('ا
  try{await db.collection('settings').doc('main').set({capital:v});capEdit=false;toast('تم الحفظ')}catch(e){toast('تعذر الحفظ')}}
 function editCap(){if(!isAdmin())return;if(!confirm('تغيير رأس المال يغيّر حساب كل العمليات. متابعة؟'))return;capEdit=true;drawCap()}
 const totOf=h=>Object.values(h.balances||{}).reduce((x,y)=>x+Number(y||0),0)+Number(h.cash||0);
-const curCap=()=>handovers.length?totOf(handovers[0]):capital;
+const curCap=()=>handovers.length?totOf(handovers[0])-Number(handovers[0].cash||0):capital;
 function drawCap(){const el=$('capbox');if(!el)return;
  const inp='<div style="display:flex;gap:8px;margin-top:8px"><input id="cap" type="text" inputmode="decimal" placeholder="مثال: 281441.19" style="flex:1;margin:0"><button class="big" style="width:auto;padding:0 18px;margin:0" onclick="saveCap()">حفظ</button></div>';
  el.className=(capital==null||(capEdit&&isAdmin()))?'box':'';
