@@ -77,7 +77,7 @@ nav .on svg{color:#fff;stroke:#fff}
  <div id="scanres"></div><h4>آخر الإيصالات</h4><div id="rclist"></div>
 </section>
 <section class="tab" id="t-rp"><div class="box" id="capbox"></div><div id="sal"></div><div id="hov"></div><div id="rep" style="display:none"></div></section>
-<section class="tab" id="t-st"><div class="box" id="me"></div><div class="box" id="devbox"></div><div class="box" id="wipebox" style="display:none"><b>مسح بيانات التجربة</b><div class="sub" style="direction:rtl;text-align:right;margin:4px 0 10px">يمسح التسليمات والإشعارات والصفحة الرئيسية والسجل. لا رجعة فيه. لا يمسح رأس المال ولا الحسابات.</div><button class="big" style="background:#fbe3e3;color:#a32d2d;margin:0" onclick="wipeAll()">مسح البيانات</button></div><button class="big" style="background:var(--r)" onclick="auth.signOut()">تسجيل الخروج</button></section>
+<section class="tab" id="t-st"><div class="box" id="me"></div><div class="box" id="devbox"></div><div class="box" id="blbox"><b>القائمة السوداء</b><div class="sub" style="direction:rtl;text-align:right;margin:4px 0 8px">أرقام المحتالين. تظهر على بطاقة أي حوالة منها تحذير أحمر. لا يمنع الشحن.</div><input class="q" id="blp" type="tel" inputmode="numeric" placeholder="رقم الهاتف" dir="ltr" style="margin-bottom:6px"><input class="q" id="blr" placeholder="السبب (اختياري)" style="margin-bottom:8px"><button class="big" style="margin:0 0 8px" onclick="blAdd()">إضافة</button><div id="bllist"></div></div><div class="box" id="wipebox" style="display:none"><b>مسح بيانات التجربة</b><div class="sub" style="direction:rtl;text-align:right;margin:4px 0 10px">يمسح التسليمات والإشعارات والصفحة الرئيسية والسجل. لا رجعة فيه. لا يمسح رأس المال ولا الحسابات.</div><button class="big" style="background:#fbe3e3;color:#a32d2d;margin:0" onclick="wipeAll()">مسح البيانات</button></div><button class="big" style="background:var(--r)" onclick="auth.signOut()">تسجيل الخروج</button></section>
 </main>
 <nav id="nav"></nav>
 </div>
@@ -119,7 +119,7 @@ go('home');
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function fmt(ts){return ts&&ts.toDate?ts.toDate().toLocaleString('ar',{dateStyle:'short',timeStyle:'short'}):''}
 function item(t,raw){return `<div class="it ${t.status}"><span class="tag ${t.status}">${ST[t.status]}</span><div class="amt">${t.amount!=null?t.amount.toLocaleString('en'):'؟'} MRU</div>
-<div class="sub">${esc(t.bank)} · ${esc(t.account||'')} · ${esc(t.sender||'—')} ${esc(t.phone||'')}</div>${hist(t)}<div class="cl"><span class="rf2" style="font-weight:700">رقم المعاملة: ${esc(t.ref||'غير متوفر')}</span>${t.ref?cpb(t.ref):''}</div>${t.phone?`<div class="cl"><span class="rf2">الهاتف: ${esc(t.phone)}</span>${cpb(t.phone)}</div>`:''}<div class="sub">${fmt(t.occurredAt)}${t.enteredByName?' · '+esc(t.enteredByName):''}</div>${raw?`<div class="sub" style="white-space:pre-wrap">${esc(t.raw)}</div>`:''}</div>`}
+<div class="sub">${esc(t.bank)} · ${esc(t.account||'')} · ${esc(t.sender||'—')} ${esc(t.phone||'')}</div>${blWarn(t)}${hist(t)}<div class="cl"><span class="rf2" style="font-weight:700">رقم المعاملة: ${esc(t.ref||'غير متوفر')}</span>${t.ref?cpb(t.ref):''}</div>${t.phone?`<div class="cl"><span class="rf2">الهاتف: ${esc(t.phone)}</span>${cpb(t.phone)}</div>`:''}<div class="sub">${fmt(t.occurredAt)}${t.enteredByName?' · '+esc(t.enteredByName):''}</div>${raw?`<div class="sub" style="white-space:pre-wrap">${esc(t.raw)}</div>`:''}</div>`}
 const isE=t=>t.status==='entered';
 const OWN='36563666';
 function isOut(t){
@@ -139,7 +139,7 @@ function hist(t){const k=skey(t);if(!k)return '';const m=tms(t);const pr=transfe
  if(!pr.length)return '<div class="cl"><span style="font-size:12px;font-weight:700;color:#8a6d00">مرسل جديد: أول مرة</span></div>';
  const last=Math.max(...pr.map(tms));return `<div class="cl"><span style="font-size:12px;font-weight:700;color:#0F6E56">أرسل ${pr.length} ${pr.length===1?'مرة':'مرات'} من قبل · آخر مرة ${new Date(last).toLocaleDateString('en-GB',{day:'numeric',month:'numeric'})}</span></div>`}
 function row(t){const e=isE(t),who=t.sender||t.phone||'مرسل غير معروف',ms=tms(t),late=!e&&ms&&Date.now()-ms>LATE;
- const body=`<div class="r ${e?'entered':''}"><div class="top"><span><span class="pill" ${!e&&t.dismissedAt?'style="background:#e8b923"':''}>${e?'تم الشحن ✓':(t.dismissedAt?'مُسح إشعارها · أكّد الشحن':'لم تشحن')}</span>${late?`<span class="pill late">متأخرة ${lateTxt(ms)}</span>`:''}</span><span class="amt2">${t.amount!=null?t.amount.toLocaleString('en'):'؟'} MRU</span></div><div class="nm">${esc(who)}</div>${hist(t)}<div class="cl"><span class="rf2">${t.ref?'رقم المعاملة: '+esc(t.ref):'رقم المعاملة غير متوفر'}</span></div>${t.phone?`<div class="cl"><span class="rf2">الهاتف: ${esc(t.phone)}</span></div>`:''}<div class="mt">${ms?hm(ms):''}${e?' · شحنها: '+esc(t.enteredByName||'؟')+(t.enteredAt&&t.enteredAt.toMillis?' · '+hm(t.enteredAt.toMillis()):''):''}</div></div>`;
+ const body=`<div class="r ${e?'entered':''}" style="${blBd(t)}"><div class="top"><span><span class="pill" ${!e&&t.dismissedAt?'style="background:#e8b923"':''}>${e?'تم الشحن ✓':(t.dismissedAt?'مُسح إشعارها · أكّد الشحن':'لم تشحن')}</span>${late?`<span class="pill late">متأخرة ${lateTxt(ms)}</span>`:''}</span><span class="amt2">${t.amount!=null?t.amount.toLocaleString('en'):'؟'} MRU</span></div><div class="nm">${esc(who)}</div>${blWarn(t)}${hist(t)}<div class="cl"><span class="rf2">${t.ref?'رقم المعاملة: '+esc(t.ref):'رقم المعاملة غير متوفر'}</span></div>${t.phone?`<div class="cl"><span class="rf2">الهاتف: ${esc(t.phone)}</span></div>`:''}<div class="mt">${ms?hm(ms):''}${e?' · شحنها: '+esc(t.enteredByName||'؟')+(t.enteredAt&&t.enteredAt.toMillis?' · '+hm(t.enteredAt.toMillis()):''):''}</div></div>`;
  return e?body:`<div class="sw" data-id="${esc(t.id)}"><div class="hint">✓ تم الشحن</div>${body}</div>`}
 
 let allTx=[],ntMode='all',ntDay=mid(Date.now()),ntJump=false;
@@ -154,7 +154,7 @@ function ntCard(t){
  const e=isE(t),dis=!e&&t.dismissedAt;
  const tag=e?['شحن ✓','#0F6E56','#dff4ea']:(dis?['شحن · مُسح إشعارها','#8a6d00','#fff4d6']:['شحن','#0F6E56','#dff4ea']);
  const who=t.sender||t.phone||'مرسل غير معروف';
- const inner=`<div class="r" style="margin-bottom:0;border-right:0;${dis?'border:1.5px solid #f0c26b;':''}${e?'background:#f3faf6;':''}"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:${tag[1]};background:${tag[2]};padding:4px 10px;border-radius:12px">${tag[0]}</span><div style="font-size:20px;font-weight:700;color:#1D9E75" dir="ltr">+ ${nf0(amt)} MRU</div></div><div style="font-size:14px;margin-top:6px;font-weight:700">${esc(who)}${t.sender&&t.phone?' · '+esc(t.phone):''}</div>${e?'':hist(t)}<div style="font-size:12px;color:#6b7280;margin-top:4px">${esc(t.bank||'')} · ${ms?hm(ms):''}${e?' · عمولتنا '+nf0(amt*FEE_IN)+(t.enteredByName?' · شحنها: '+esc(t.enteredByName):''):''}</div>${t.ref?`<div class="cl"><span style="font-size:12px;font-weight:700">رقم المعاملة: ${esc(t.ref)}</span>${cpb(t.ref)}</div>`:''}</div>`;
+ const inner=`<div class="r" style="margin-bottom:0;border-right:0;${blBd(t)||(dis?'border:1.5px solid #f0c26b;':'')}${e?'background:#f3faf6;':''}"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:${tag[1]};background:${tag[2]};padding:4px 10px;border-radius:12px">${tag[0]}</span><div style="font-size:20px;font-weight:700;color:#1D9E75" dir="ltr">+ ${nf0(amt)} MRU</div></div><div style="font-size:14px;margin-top:6px;font-weight:700">${esc(who)}${t.sender&&t.phone?' · '+esc(t.phone):''}</div>${blWarn(t)}${e?'':hist(t)}<div style="font-size:12px;color:#6b7280;margin-top:4px">${esc(t.bank||'')} · ${ms?hm(ms):''}${e?' · عمولتنا '+nf0(amt*FEE_IN)+(t.enteredByName?' · شحنها: '+esc(t.enteredByName):''):''}</div>${t.ref?`<div class="cl"><span style="font-size:12px;font-weight:700">رقم المعاملة: ${esc(t.ref)}</span>${cpb(t.ref)}</div>`:''}</div>`;
  return `<div style="margin-bottom:10px">${inner}</div>`}
 function ntRender(){
  const el=$('ntbar');if(!el)return;
@@ -245,6 +245,15 @@ function render(){
 }
 
 let capital=null,handovers=[];
+let bl={};
+const blN=p=>{const d=String(p||'').replace(/\D/g,'');return d.length>8?d.slice(-8):d};
+const blOf=t=>{const n=blN(t.phone);return n.length===8&&bl[n]!==undefined?bl[n]:null};
+const blWarn=t=>{const r=blOf(t);return r===null?'':`<div style="margin-top:6px;background:#fcebeb;color:#a32d2d;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700">⚠ تحذير: رقم في القائمة السوداء${r?' · '+esc(r):''}</div>`};
+const blBd=t=>blOf(t)===null?'':'border:1.5px solid #e24b4a;';
+function drawBl(){const el=$('bllist');if(!el)return;const ks=Object.keys(bl);el.innerHTML=ks.length?ks.map(k=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid #eef0f3"><div><div dir="ltr" style="text-align:right;font-weight:700">${esc(k)}</div><div class="sub" style="direction:rtl">${esc(bl[k]||'بدون سبب')}</div></div>${isAdmin()?`<button style="border:0;background:#fbe3e3;color:#a32d2d;border-radius:10px;padding:6px 12px" onclick="blDel('${k}')">حذف</button>`:''}</div>`).join(''):'<div class="sub" style="direction:rtl">القائمة فارغة</div>'}
+async function blAdd(){const n=blN($('blp').value);if(n.length!==8){toast('اكتب رقماً من 8 خانات');return}
+ try{await db.collection('blacklist').doc(n).set({phone:n,reason:$('blr').value.trim(),createdAt:firebase.firestore.FieldValue.serverTimestamp()});$('blp').value='';$('blr').value='';toast('تمت الإضافة')}catch(e){toast('تعذرت الإضافة: انشر قواعد Firebase الجديدة')}}
+async function blDel(k){if(!isAdmin()||!confirm('حذف الرقم '+k+' من القائمة السوداء؟'))return;try{await db.collection('blacklist').doc(k).delete();toast('تم الحذف')}catch(e){toast('تعذر الحذف')}}
 const APPN={bankily:'Bankily',sedad:'Sedad',masrivi:'Masrivi',bimbank:'Bimbank',mobcash:'Mobcash',teamcash:'Teamcash'};
 const nfm=v=>Number(v).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fv=f=>f==null?null:('doubleValue' in f?f.doubleValue:('integerValue' in f?Number(f.integerValue):null));
@@ -302,6 +311,7 @@ auth.onAuthStateChanged(async u=>{
   $('me').innerHTML=`<b>${esc(me.name||u.email)}</b><div class="sub" style="direction:rtl">${esc(me.role)}</div>`;
   drawCap();$('wipebox').style.display=isAdmin()?'block':'none';
   unsub.push(db.collection('transfers').orderBy('occurredAt','desc').limit(300).onSnapshot(s=>{if(!first)s.docChanges().forEach(c=>{if(c.type==='added'&&c.doc.data().status!=='entered'&&!isOut(c.doc.data()))showNew(c.doc.data())});first=false;allTx=s.docs.map(d=>({id:d.id,...d.data()}));transfers=allTx.filter(t=>!isOut(t));render()}));
+  unsub.push(db.collection('blacklist').onSnapshot(sn=>{bl={};sn.docs.forEach(d=>{bl[d.id]=d.data().reason||''});drawBl();render()},()=>{}));
   unsub.push(db.collection('logs').orderBy('at','desc').limit(50).onSnapshot(s=>{logs=s.docs.map(d=>d.data());drawLogs()}));
   unsub.push(db.collection('receipts').orderBy('at','desc').limit(30).onSnapshot(s=>{$('rclist').innerHTML=s.docs.map(d=>{const r=d.data();return `<div class="it entered"><div class="amt" style="text-decoration:none;color:inherit">${esc(r.amounts&&r.amounts[0])} MRU</div><div class="sub" style="direction:rtl">${fmt(r.at)} · ${esc(r.byName)} · ${esc(r.mode)}</div></div>`}).join('')}));
   unsub.push(db.collection('settings').doc('main').onSnapshot(d=>{capital=d.exists&&d.data().capital!=null?Number(d.data().capital):null;drawHov()},()=>{}));
