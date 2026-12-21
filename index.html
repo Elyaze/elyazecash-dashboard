@@ -6,9 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>ElyazeCash</title>
 <style>
-:root{--g:#1a9d55;--y:#d4a017;--r:#d64045;--bd:#e6e6e6;--tx:#1c1c1c;--mu:#777}
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Segoe UI",Tahoma,sans-serif;background:#fff;color:var(--tx);padding-bottom:calc(70px + env(safe-area-inset-bottom))}
-header{padding:calc(14px + env(safe-area-inset-top)) 16px 10px;font-weight:700;font-size:20px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center}
+:root{--g:#2fa36f;--y:#e8b100;--r:#c0392b;--bd:#dce5f1;--tx:#1e2a44;--mu:#6f7f99;--n:#2f4b82}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f6f9fd;color:var(--tx);padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+header{padding:calc(10px + env(safe-area-inset-top)) 14px 8px;font-weight:700;font-size:18px;color:var(--n);display:flex;justify-content:space-between;align-items:center}
 .dev{font-size:12px;font-weight:400}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:5px;background:var(--r)}.dot.on{background:var(--g)}
 main{padding:14px}.tab{display:none}.tab.show{display:block}
 .cnt{display:flex;gap:8px;margin-bottom:12px}.cnt div{flex:1;border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}.cnt b{display:block;font-size:24px}
@@ -26,17 +26,40 @@ nav button{flex:1;border:0;background:none;padding:10px 0;font-size:12px;color:v
 input{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;margin-bottom:10px;font:inherit}
 .row{display:flex;gap:8px}.row button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--bd);background:#fff}.row .p{background:var(--g);color:#fff;border:0}
 #login{padding:30px 20px}
+.logo{display:inline-flex;width:32px;height:32px;border-radius:9px;background:var(--n);color:#fff;align-items:center;justify-content:center;margin-left:8px;font-size:17px}
+.strip{display:flex;gap:5px;margin-bottom:6px;align-items:center}.strip .d{flex:1;text-align:center;background:#fff;border:1px solid var(--bd);border-radius:10px;padding:3px 0;color:var(--tx)}
+.strip .d small{display:block;font-size:10px;color:#8e9bb3}.strip .d b{font-size:13px}.strip .d.on{background:var(--n);border-color:var(--n);color:#fff}.strip .d.on small{color:#c9d6f0}
+.calb{width:38px;height:38px;border-radius:10px;border:0;background:#e3eaf6;font-size:19px;flex:none}
+.q{width:100%;height:36px;padding:0 12px;border:1px solid var(--bd);border-radius:10px;margin-bottom:6px;font-size:13px;background:#fff}
+.pl{display:flex;gap:5px;margin-bottom:6px;overflow-x:auto}.pl button{border:0;border-radius:999px;padding:6px 11px;font-size:13px;white-space:nowrap;background:#fff;color:#4a5b7a}
+.pl .a{background:var(--n);color:#fff}.pl .y{background:#fff4d6;color:#7a5a00}.pl .g{background:#e3f4ec;color:#1f7a55}.pl .y.a,.pl .g.a{background:var(--n);color:#fff}
+.pl .dd{border:1px solid var(--n);color:var(--n)}.pl .dd.a{background:var(--n);color:#fff}
+.dh{display:flex;align-items:center;gap:8px;margin:6px 0 5px;font-size:13px;color:var(--n);font-weight:700;white-space:nowrap}.dh i{flex:1;height:1px;background:#c9d5e8}.dh span{font-size:12px;color:var(--mu);font-weight:400}
+.r{background:#fff;border-radius:14px;padding:10px 11px;margin-bottom:6px;display:flex;align-items:center;gap:10px;border-right:4px solid var(--y)}
+.r.entered{background:#eef2f8;border-right-color:var(--g)}
+.av{width:38px;height:38px;border-radius:50%;background:#e3eaf6;color:var(--n);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;flex:none}
+.r.entered .av{background:var(--g);color:#fff;font-size:20px}
+.mid{flex:1;min-width:0}.mid b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mid small{display:block;font-size:12px;color:var(--mu);direction:ltr;text-align:right}
+.mid .by{color:#1f7a55;direction:rtl}.end{text-align:left;flex:none}.end b{display:block;font-size:17px;color:var(--n)}.end small{font-size:12px;color:var(--mu)}
+.r.entered .mid b,.r.entered .mid small:not(.by),.r.entered .end b{text-decoration:line-through;color:#8693aa}
+.s-p{color:#9a7400;font-weight:700}.s-e{color:#1f7a55;font-weight:700}
+.ov{position:fixed;inset:0;background:rgba(20,30,50,.45);display:none;align-items:center;justify-content:center;z-index:9}.ov.show{display:flex}
+.cal{background:#fff;border-radius:16px;padding:12px;width:min(340px,92vw)}.cal .h{display:flex;align-items:center;justify-content:space-between;font-weight:700;margin-bottom:6px}.cal .h button{border:0;background:none;font-size:26px;color:var(--n);width:44px}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}.cg small{font-size:11px;color:#8e9bb3;padding:4px 0}.cg button{border:0;background:none;height:42px;border-radius:10px;font-size:14px;position:relative}
+.cg button.sel{background:var(--n);color:#fff}.cg button.td{outline:1px solid var(--n)}.cg button.hd::after{content:"";position:absolute;bottom:5px;left:50%;margin-left:-3px;width:6px;height:6px;border-radius:3px;background:var(--g)}.cg button.sel.hd::after{background:#fff}
+nav .on{color:var(--n)!important}
 </style>
 </head>
 <body>
+<div class="ov" id="ov" onclick="if(event.target===this)closeCal()"><div class="cal" id="cal"></div></div>
 <div id="login" style="display:none"><h2>ElyazeCash</h2><input id="em" type="email" placeholder="البريد" dir="ltr"><input id="pw" type="password" placeholder="كلمة المرور" dir="ltr"><button class="big" onclick="doLogin()">دخول</button><div id="lerr" class="warn" style="display:none"></div></div>
 <div id="app" style="display:none">
-<header><span>ElyazeCash</span><span class="dev"><i class="dot" id="dot"></i><span id="devtxt">…</span></span></header>
+<header><span style="display:flex;align-items:center"><i class="logo">E</i>ElyazeCash</span><span class="dev"><i class="dot" id="dot"></i><span id="devtxt">…</span></span></header>
 <main>
 <section class="tab show" id="t-home">
- <div class="cnt"><div class="c-g"><b id="cE">0</b>تم إدخالها</div><div class="c-y"><b id="cP">0</b>لم تُدخل</div><div class="c-r"><b id="cR">0</b>مراجعة</div></div>
- <button class="big" onclick="go('rc');document.getElementById('file').click()">فحص إيصال جديد</button>
- <div class="chips" id="chips"></div><div id="list"></div>
+ <div class="strip" id="strip"></div>
+ <input class="q" id="q" placeholder="ابحث بالمبلغ أو رقم المعاملة أو الاسم" oninput="render()">
+ <div class="pl" id="pl"></div><div id="list"></div>
 </section>
 <section class="tab" id="t-nt"><div id="ntlist"></div></section>
 <section class="tab" id="t-rc">
@@ -58,26 +81,50 @@ input{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;marg
 <script>
 firebase.initializeApp(window.FIREBASE_CONFIG);
 const auth=firebase.auth(), db=firebase.firestore();
-let me=null, transfers=[], filter='all', unsub=[];
+let me=null, transfers=[], filter='all', unsub=[], allDates=false, calM=null;
+const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const mid=d=>{d=new Date(d);d.setHours(0,0,0,0);return d.getTime()},addD=(t,n)=>{const d=new Date(t);d.setDate(d.getDate()+n);return d.getTime()};
+let dayStart=mid(Date.now());
+const tms=t=>t.occurredAt&&t.occurredAt.toMillis?t.occurredAt.toMillis():0,hm=ms=>new Date(ms).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const longDay=ms=>{const d=new Date(ms);return DAYS[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()};
 const $=id=>document.getElementById(id);
-const ST={pending:'لم يُدخل',entered:'تم إدخاله',review:'للمراجعة'};
+const ST={pending:'لم تشحن',entered:'تم الشحن',review:'لم تشحن'};
 const tabs=[['home','الرئيسية'],['nt','الإشعارات'],['rc','الإيصالات'],['rp','التقارير'],['st','الإعدادات']];
 $('nav').innerHTML=tabs.map(([k,n])=>`<button id="n-${k}" onclick="go('${k}')">${n}</button>`).join('');
 function go(k){tabs.forEach(([t])=>{$('t-'+t).classList.toggle('show',t===k);$('n-'+t).classList.toggle('on',t===k)})}
 go('home');
-const chips=[['all','الكل'],['pending','لم يُدخل'],['entered','تم إدخاله'],['review','للمراجعة']];
-function drawChips(){$('chips').innerHTML=chips.map(([k,n])=>`<button class="${filter===k?'on':''}" onclick="filter='${k}';render()">${n}</button>`).join('')}
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function fmt(ts){return ts&&ts.toDate?ts.toDate().toLocaleString('ar',{dateStyle:'short',timeStyle:'short'}):''}
 function item(t,raw){return `<div class="it ${t.status}"><span class="tag ${t.status}">${ST[t.status]}</span><div class="amt">${t.amount!=null?t.amount.toLocaleString('en'):'؟'} MRU</div>
 <div class="sub">${esc(t.bank)} · ${esc(t.account||'')} · ${esc(t.sender||'—')} ${esc(t.phone||'')}</div><div class="sub" style="font-weight:700;color:var(--tx,inherit)">رقم المعاملة: ${esc(t.ref||'غير متوفر')}</div><div class="sub">${fmt(t.occurredAt)}${t.enteredByName?' · '+esc(t.enteredByName):''}</div>${raw?`<div class="sub" style="white-space:pre-wrap">${esc(t.raw)}</div>`:''}</div>`}
+const isE=t=>t.status==='entered';
+function row(t){const e=isE(t),who=t.sender||t.phone||'مرسل غير معروف',ms=tms(t);
+ return `<div class="r ${e?'entered':''}"><div class="av">${e?'✓':esc((t.bank||'?')[0].toUpperCase())}</div><div class="mid"><b>${esc(who)}</b><small>${esc(t.ref||'رقم المعاملة غير متوفر')}</small>${e?`<small class="by">شحنها: ${esc(t.enteredByName||'؟')}${t.enteredAt&&t.enteredAt.toMillis?' · '+hm(t.enteredAt.toMillis()):''}</small>`:''}</div><div class="end"><b>${t.amount!=null?t.amount.toLocaleString('en'):'؟'} MRU</b><small>${ms?hm(ms):''} · <span class="${e?'s-e':'s-p'}">${e?'تم الشحن ✓':'لم تشحن'}</span></small></div></div>`}
+function closeCal(){$('ov').classList.remove('show')}
+function pick(ms){dayStart=ms;allDates=false;closeCal();render()}
+function setAll(){allDates=!allDates;if(!allDates)dayStart=mid(Date.now());render()}
+function openCal(){calM=new Date(dayStart);calM.setDate(1);$('ov').classList.add('show');drawCal()}
+function moveM(n){calM.setMonth(calM.getMonth()+n);drawCal()}
+function drawCal(){
+ const y=calM.getFullYear(),m=calM.getMonth(),lead=(new Date(y,m,1).getDay()+1)%7,n=new Date(y,m+1,0).getDate(),has=new Set(transfers.map(t=>mid(tms(t)))),today=mid(Date.now());
+ let h=`<div class="h"><button onclick="moveM(1)">›</button><span>${MONTHS[m]} ${y}</span><button onclick="moveM(-1)">‹</button></div><div class="cg">`+['سبت','أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة'].map(x=>`<small>${x}</small>`).join('');
+ for(let i=0;i<lead;i++)h+='<span></span>';
+ for(let d=1;d<=n;d++){const ms=new Date(y,m,d).getTime();h+=`<button class="${!allDates&&ms===dayStart?'sel':''} ${ms===today?'td':''} ${has.has(ms)?'hd':''}" onclick="pick(${ms})">${d}</button>`}
+ $('cal').innerHTML=h+`</div><div class="row" style="margin-top:8px"><button onclick="allDates=true;closeCal();render()">كل التواريخ</button><button onclick="closeCal()">إغلاق</button></div>`}
 function render(){
-  drawChips();
-  const c=s=>transfers.filter(t=>t.status===s).length;
-  $('cE').textContent=c('entered');$('cP').textContent=c('pending');$('cR').textContent=c('review');
-  $('list').innerHTML=transfers.filter(t=>filter==='all'||t.status===filter).map(t=>item(t,false)).join('')||'<p style="color:var(--mu)">لا توجد تحويلات</p>';
+  const today=mid(Date.now());let end=today;if(!allDates&&dayStart<addD(today,-4))end=Math.min(today,addD(dayStart,2));
+  let st='';for(let k=4;k>=0;k--){const d=addD(end,-k),on=!allDates&&d===dayStart;st+=`<button class="d ${on?'on':''}" style="font:inherit" onclick="pick(${d})"><small>${new Date(d).getDate()}</small><b>${d===today?'اليوم':DAYS[new Date(d).getDay()]}</b></button>`}
+  $('strip').innerHTML=st+'<button class="calb" onclick="openCal()">📅</button>';
+  const q=($('q').value||'').trim().toLowerCase(),searching=!!q,all=allDates||searching;
+  const inR=transfers.filter(t=>all||(tms(t)>=dayStart&&tms(t)<addD(dayStart,1)));
+  const P=inR.filter(t=>!isE(t)).length,E=inR.filter(isE).length;
+  $('pl').innerHTML=[['all','الكل '+(P+E),'a'],['pending','لم تشحن '+P,'y'],['entered','تم الشحن '+E,'g']].map(([k,n,c])=>`<button class="${c} ${filter===k?'a':''}" onclick="filter='${k}';render()">${n}</button>`).join('')+`<button class="dd ${allDates?'a':''}" onclick="setAll()">كل التواريخ</button>`;
+  let rows=inR.filter(t=>filter==='all'||(filter==='entered')===isE(t));
+  if(q)rows=rows.filter(t=>[t.ref,String(t.amount??''),t.phone,t.sender,t.account].some(v=>String(v||'').toLowerCase().includes(q)));
+  let h='',last=-1;rows.forEach((t,i)=>{const d=mid(tms(t));if(d!==last){last=d;const c=all?rows.filter(x=>mid(tms(x))===d).length:P+E;h+=`<div class="dh">${longDay(d)}<i></i><span>${c} معاملات</span></div>`}h+=row(t)});
+  $('list').innerHTML=h||'<p style="color:var(--mu)">لا توجد تحويلات</p>';
   $('ntlist').innerHTML=transfers.map(t=>item(t,true)).join('');
-  const by={};transfers.filter(t=>t.status==='entered').forEach(t=>{by[t.enteredByName||'؟']=(by[t.enteredByName||'؟']||0)+1});
+  const by={};transfers.filter(isE).forEach(t=>{by[t.enteredByName||'؟']=(by[t.enteredByName||'؟']||0)+1});
   $('rep').innerHTML='<div class="box"><b>عدد الإدخالات لكل موظف</b>'+Object.entries(by).map(([n,v])=>`<div>${esc(n)}: ${v}</div>`).join('')+'</div><div class="box"><b>آخر العمليات</b><div id="logs"></div></div>';
   drawLogs();
 }
