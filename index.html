@@ -39,7 +39,7 @@ input{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;marg
 .r.entered{background:#eef2f8;border-right-color:var(--g)}
 .r .top{display:flex;justify-content:space-between;align-items:center}
 .r .pill{font-size:12px;color:#fff;padding:4px 12px;border-radius:999px;background:var(--y)}.r.entered .pill{background:var(--g)}
-.r .amt2{font-size:20px;font-weight:700;color:var(--n)}.r .nm2{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:700;margin-top:3px}.r .mt2{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mu);margin-top:5px}.cpt{border:0;background:#eef2f9;color:var(--n);border-radius:8px;padding:3px 9px;font:inherit;font-size:12px;flex:none}.r .nm{font-size:16px;font-weight:700;margin-top:8px}
+.r .amt2{font-size:20px;font-weight:700;color:var(--n)}.r .nm2{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:700;margin-top:3px}.r .cl{margin-top:4px}.r .cl+.cl{margin-top:4px}.r .mt2{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mu);margin-top:5px}.cpt{border:0;background:#eef2f9;color:var(--n);border-radius:8px;padding:3px 9px;font:inherit;font-size:12px;flex:none}.r .nm{font-size:16px;font-weight:700;margin-top:8px}
 .r .rf{font-size:14px;font-weight:700;margin-top:4px}.r .mt{font-size:13px;color:var(--mu);margin-top:12px}.r .dup{font-size:13px;font-weight:700;color:var(--r);margin-top:4px}
 .r.entered .amt2,.r.entered .nm,.r.entered .nm2,.r.entered .rf2{text-decoration:line-through;color:#8693aa}
 .s-p{color:#9a7400;font-weight:700}.s-e{color:#1f7a55;font-weight:700}
@@ -248,7 +248,7 @@ function render(){
   $('tot').innerHTML=`<div class="ty"><small>لم تشحن · ${P}</small><b>${sum(inR.filter(t=>!isE(t)&&!isRetIn(t))).toLocaleString('en')} MRU</b></div><div class="tg"><small>تم الشحن · ${E}</small><b>${sum(inR.filter(isE)).toLocaleString('en')} MRU</b></div>`;
   let rows=inR.filter(t=>filter==='all'||(!isRetIn(t)&&(filter==='entered')===isE(t)));
   if(q)rows=rows.filter(t=>[t.ref,String(t.amount??''),t.phone,t.sender,t.account].some(v=>String(v||'').toLowerCase().includes(q)));
-  let h='',last=-1;rows.forEach((t,i)=>{const d=mid(tms(t));if(d!==last){last=d;const c=all?rows.filter(x=>mid(tms(x))===d).length:P+E;h+=`<div class="dh">${longDay(d)}<i></i><span>${c} معاملات</span></div>`}h+=row(t)});
+  let h='',last=-1;rows.forEach((t,i)=>{const d=mid(tms(t));if(d!==last){last=d;const c=all?rows.filter(x=>mid(tms(x))===d).length:rows.length;h+=`<div class="dh">${longDay(d)}<i></i><span>${c} معاملات</span></div>`}h+=row(t)});
   $('list').innerHTML=h||'<p style="color:var(--mu)">لا توجد تحويلات</p>';
   ntRender();
   const by={};transfers.filter(isE).forEach(t=>{by[t.enteredByName||'؟']=(by[t.enteredByName||'؟']||0)+1});
