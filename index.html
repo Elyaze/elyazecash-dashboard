@@ -50,6 +50,12 @@ input{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;marg
 nav .on{color:var(--n)!important}
 .cl{display:flex;align-items:center;gap:8px;margin-top:12px}.cl+.cl{margin-top:14px}.cl span{flex:1;font-size:14px;font-weight:700}.cb{width:36px;height:36px;border-radius:10px;border:0;background:#e3eaf6;flex:none;display:inline-flex;align-items:center;justify-content:center;padding:0}
 .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#1e2a44;color:#fff;padding:8px 16px;border-radius:999px;font-size:13px;display:none;z-index:20}
+.banner{display:none;background:#fce9e9;border:1px solid #e7b4ae;border-radius:12px;padding:8px 12px;margin-bottom:6px;color:var(--r);font-size:13px;font-weight:700}.banner.show{display:block}
+.newbar{display:none;background:#e3eaf6;border-radius:12px;padding:8px 12px;margin-bottom:8px;color:var(--n);font-size:13px;font-weight:700}.newbar.show{display:block}
+.tot{display:flex;gap:8px;margin-bottom:8px}.tot div{flex:1;border-radius:12px;padding:8px 12px}.tot small{display:block;font-size:12px}.tot b{font-size:19px}
+.tot .ty{background:#fff4d6;color:#7a5a00}.tot .tg{background:#e3f4ec;color:#1f7a55}
+.late{background:var(--r)!important;margin-right:6px}.sw{position:relative;border-radius:18px;overflow:hidden;margin-bottom:10px}.sw .hint{position:absolute;inset:0;background:var(--g);color:#fff;display:flex;align-items:center;padding:0 22px;font-size:15px;font-weight:700}
+.sw .r{position:relative;margin-bottom:0;touch-action:pan-y}
 </style>
 </head>
 <body>
@@ -60,9 +66,10 @@ nav .on{color:var(--n)!important}
 <header><span></span><span style="display:flex;align-items:center"><i class="logo">E</i>ElyazeCash</span><span class="dev"><i class="dot" id="dot"></i><span id="devtxt">…</span></span></header>
 <main>
 <section class="tab show" id="t-home">
+ <div class="banner" id="banner"></div><div class="newbar" id="newbar"></div>
  <div class="strip" id="strip"></div>
  <input class="q" id="q" placeholder="ابحث بالمبلغ أو رقم المعاملة أو الاسم" oninput="render()">
- <div class="pl" id="pl"></div><div id="list"></div>
+ <div class="pl" id="pl"></div><div class="tot" id="tot"></div><div id="list"></div>
 </section>
 <section class="tab" id="t-nt"><div id="ntlist"></div></section>
 <section class="tab" id="t-rc">
@@ -101,12 +108,49 @@ function fmt(ts){return ts&&ts.toDate?ts.toDate().toLocaleString('ar',{dateStyle
 function item(t,raw){return `<div class="it ${t.status}"><span class="tag ${t.status}">${ST[t.status]}</span><div class="amt">${t.amount!=null?t.amount.toLocaleString('en'):'؟'} MRU</div>
 <div class="sub">${esc(t.bank)} · ${esc(t.account||'')} · ${esc(t.sender||'—')} ${esc(t.phone||'')}</div><div class="sub" style="font-weight:700;color:var(--tx,inherit)">رقم المعاملة: ${esc(t.ref||'غير متوفر')}</div><div class="sub">${fmt(t.occurredAt)}${t.enteredByName?' · '+esc(t.enteredByName):''}</div>${raw?`<div class="sub" style="white-space:pre-wrap">${esc(t.raw)}</div>`:''}</div>`}
 const isE=t=>t.status==='entered';
-function cp(v){const done=()=>{const e=$('toast');e.style.display='block';clearTimeout(cp.t);cp.t=setTimeout(()=>e.style.display='none',1400)};
+function toast(m){const e=$('toast');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
+function cp(v){const done=()=>toast('تم النسخ');
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done,()=>fb(v,done))}else fb(v,done)}
 function fb(v,done){const a=document.createElement('textarea');a.value=v;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();done()}
 const cpb=v=>`<button class="cb" onclick="cp('${String(v).replace(/[^\w.-]/g,'')}')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2f4b82" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg></button>`;
-function row(t){const e=isE(t),who=t.sender||t.phone||'مرسل غير معروف',ms=tms(t);
- return `<div class="r ${e?'entered':''}"><div class="top"><span class="pill">${e?'تم الشحن ✓':'لم تشحن'}</span><span class="amt2">${t.amount!=null?t.amount.toLocaleString('en'):'؟'} MRU</span></div><div class="nm">${esc(who)}</div><div class="cl"><span class="rf2">${t.ref?'رقم المعاملة: '+esc(t.ref):'رقم المعاملة غير متوفر'}</span>${t.ref?cpb(t.ref):''}</div>${t.phone?`<div class="cl"><span class="rf2">الهاتف: ${esc(t.phone)}</span>${cpb(t.phone)}</div>`:''}<div class="mt">${ms?hm(ms):''}${e?' · شحنها: '+esc(t.enteredByName||'؟')+(t.enteredAt&&t.enteredAt.toMillis?' · '+hm(t.enteredAt.toMillis()):''):''}</div></div>`}
+const LATE=30*60000;
+function lateTxt(ms){const m=Math.floor((Date.now()-ms)/60000);return m>=60?Math.floor(m/60)+' س':m+' د'}
+function row(t){const e=isE(t),who=t.sender||t.phone||'مرسل غير معروف',ms=tms(t),late=!e&&ms&&Date.now()-ms>LATE;
+ const body=`<div class="r ${e?'entered':''}"><div class="top"><span><span class="pill">${e?'تم الشحن ✓':'لم تشحن'}</span>${late?`<span class="pill late">متأخرة ${lateTxt(ms)}</span>`:''}</span><span class="amt2">${t.amount!=null?t.amount.toLocaleString('en'):'؟'} MRU</span></div><div class="nm">${esc(who)}</div><div class="cl"><span class="rf2">${t.ref?'رقم المعاملة: '+esc(t.ref):'رقم المعاملة غير متوفر'}</span>${t.ref?cpb(t.ref):''}</div>${t.phone?`<div class="cl"><span class="rf2">الهاتف: ${esc(t.phone)}</span>${cpb(t.phone)}</div>`:''}<div class="mt">${ms?hm(ms):''}${e?' · شحنها: '+esc(t.enteredByName||'؟')+(t.enteredAt&&t.enteredAt.toMillis?' · '+hm(t.enteredAt.toMillis()):''):''}</div></div>`;
+ return e?body:`<div class="sw" data-id="${esc(t.id)}"><div class="hint">✓ تم الشحن</div>${body}</div>`}
+let ac=null;
+function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume()}
+document.addEventListener('touchstart',unlock,{passive:true});document.addEventListener('click',unlock);
+function tone(f,d,at){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+(at||0);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)}
+const beepSwipe=()=>{tone(1100,.08);tone(1500,.1,.08)},beepNew=()=>{tone(880,.15);tone(1180,.2,.18)},beepDown=()=>{tone(400,.25);tone(300,.3,.28)};
+let dev=null,devWas=null,first=true;
+function devState(){const age=dev&&dev.lastSeen?(Date.now()-dev.lastSeen.toMillis())/60000:1e9;return{on:!!dev&&age<20&&!!dev.listenerConnected,age}}
+function updateDev(){
+ const {on,age}=devState();
+ $('dot').className='dot'+(on?' on':'');$('devtxt').textContent=on?'Samsung متصل':(dev&&dev.lastSeen?'Samsung غير متصل':'Samsung لم يتصل بعد');
+ $('devbox').innerHTML=`<b>جهاز Samsung</b><div>${on?'🟢 متصل':'🔴 غير متصل'}</div><div class="sub" style="direction:rtl">آخر اتصال: ${dev?fmt(dev.lastSeen):'—'}</div><div class="sub" style="direction:rtl">قراءة الإشعارات: ${dev&&dev.listenerConnected?'مفعّلة':'غير مفعّلة'}</div>`;
+ const bn=$('banner');
+ if(on)bn.classList.remove('show');else{bn.classList.add('show');bn.textContent=dev&&dev.lastSeen?(dev.listenerConnected===false&&age<20?'قراءة الإشعارات متوقفة على Samsung — قد تفوتك تحويلات':'Samsung غير متصل منذ '+(age>=60?Math.floor(age/60)+' ساعة':Math.floor(age)+' دقيقة')+' — قد تفوتك تحويلات'):'Samsung لم يتصل بعد'}
+ if(devWas===true&&!on)beepDown();devWas=on}
+function showNew(t){const b=$('newbar');b.textContent='🔔 تحويل جديد: '+(t.amount!=null?t.amount.toLocaleString('en'):'؟')+' MRU'+(t.sender?' من '+t.sender:'');b.classList.add('show');beepNew();clearTimeout(showNew.t);showNew.t=setTimeout(()=>b.classList.remove('show'),10000)}
+async function charge(id){
+ beepSwipe();
+ const tRef=db.collection('transfers').doc(id),lRef=db.collection('logs').doc(),TS=firebase.firestore.FieldValue.serverTimestamp();
+ try{await db.runTransaction(async tx=>{const t=await tx.get(tRef);if(!t.exists||!['pending','review'].includes(t.data().status))throw new Error('هذا التحويل شُحن مسبقاً (ربما من موظف آخر)');
+  tx.update(tRef,{status:'entered',enteredBy:me.uid,enteredByName:me.name||'',enteredAt:TS,matchMode:'swipe'});
+  tx.set(lRef,{action:'enter',transferId:id,amount:t.data().amount,mode:'swipe',by:me.uid,byName:me.name||'',at:TS})})}
+ catch(e){toast(e.message);render()}}
+let sw=null;
+const L=$('list');
+L.addEventListener('touchstart',e=>{const w=e.target.closest('.sw');if(!w||e.target.closest('.cb'))return;const t=e.touches[0];sw={w,r:w.querySelector('.r'),x:t.clientX,y:t.clientY,drag:false,dx:0}},{passive:true});
+L.addEventListener('touchmove',e=>{if(!sw)return;const t=e.touches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y;
+ if(!sw.drag&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy))sw.drag=true;
+ if(sw.drag){e.preventDefault();sw.dx=Math.min(0,dx);sw.r.style.transform=`translateX(${sw.dx}px)`}},{passive:false});
+L.addEventListener('touchend',()=>{if(!sw)return;const s2=sw;sw=null;if(!s2.drag)return;
+ if(s2.dx<-s2.w.offsetWidth*.35){s2.r.style.transition='transform .12s';s2.r.style.transform=`translateX(-${s2.w.offsetWidth}px)`;charge(s2.w.dataset.id)}
+ else{s2.r.style.transition='transform .12s';s2.r.style.transform='translateX(0)'}});
+L.addEventListener('touchcancel',()=>{if(sw){sw.r.style.transform='translateX(0)';sw=null}});
+setInterval(()=>{if(!sw&&me){updateDev();render()}},30000);
 function closeCal(){$('ov').classList.remove('show')}
 function pick(ms){dayStart=ms;allDates=false;closeCal();render()}
 function setAll(){allDates=!allDates;if(!allDates)dayStart=mid(Date.now());render()}
@@ -126,6 +170,8 @@ function render(){
   const inR=transfers.filter(t=>all||(tms(t)>=dayStart&&tms(t)<addD(dayStart,1)));
   const P=inR.filter(t=>!isE(t)).length,E=inR.filter(isE).length;
   $('pl').innerHTML=[['all','الكل '+(P+E),'a'],['pending','لم تشحن '+P,'y'],['entered','تم الشحن '+E,'g']].map(([k,n,c])=>`<button class="${c} ${filter===k?'a':''}" onclick="filter='${k}';render()">${n}</button>`).join('')+`<button class="dd ${allDates?'a':''}" onclick="setAll()">كل التواريخ</button>`;
+  const sum=a=>a.reduce((x,t)=>x+(Number(t.amount)||0),0);
+  $('tot').innerHTML=`<div class="ty"><small>لم تشحن · ${P} معاملات</small><b>${sum(inR.filter(t=>!isE(t))).toLocaleString('en')} MRU</b></div><div class="tg"><small>تم الشحن · ${E} معاملات</small><b>${sum(inR.filter(isE)).toLocaleString('en')} MRU</b></div>`;
   let rows=inR.filter(t=>filter==='all'||(filter==='entered')===isE(t));
   if(q)rows=rows.filter(t=>[t.ref,String(t.amount??''),t.phone,t.sender,t.account].some(v=>String(v||'').toLowerCase().includes(q)));
   let h='',last=-1;rows.forEach((t,i)=>{const d=mid(tms(t));if(d!==last){last=d;const c=all?rows.filter(x=>mid(tms(x))===d).length:P+E;h+=`<div class="dh">${longDay(d)}<i></i><span>${c} معاملات</span></div>`}h+=row(t)});
@@ -144,13 +190,10 @@ auth.onAuthStateChanged(async u=>{
   if(!me||!['staff','admin'].includes(me.role)){alert('هذا الحساب غير مصرح له بلوحة التحكم');auth.signOut();return}
   $('login').style.display='none';$('app').style.display='block';
   $('me').innerHTML=`<b>${esc(me.name||u.email)}</b><div class="sub" style="direction:rtl">${esc(me.role)}</div>`;
-  unsub.push(db.collection('transfers').orderBy('occurredAt','desc').limit(300).onSnapshot(s=>{transfers=s.docs.map(d=>({id:d.id,...d.data()}));render()}));
+  unsub.push(db.collection('transfers').orderBy('occurredAt','desc').limit(300).onSnapshot(s=>{if(!first)s.docChanges().forEach(c=>{if(c.type==='added'&&c.doc.data().status!=='entered')showNew(c.doc.data())});first=false;transfers=s.docs.map(d=>({id:d.id,...d.data()}));render()}));
   unsub.push(db.collection('logs').orderBy('at','desc').limit(50).onSnapshot(s=>{logs=s.docs.map(d=>d.data());drawLogs()}));
   unsub.push(db.collection('receipts').orderBy('at','desc').limit(30).onSnapshot(s=>{$('rclist').innerHTML=s.docs.map(d=>{const r=d.data();return `<div class="it entered"><div class="amt" style="text-decoration:none;color:inherit">${esc(r.amounts&&r.amounts[0])} MRU</div><div class="sub" style="direction:rtl">${fmt(r.at)} · ${esc(r.byName)} · ${esc(r.mode)}</div></div>`}).join('')}));
-  unsub.push(db.collection('devices').doc('samsung-tab').onSnapshot(d=>{
-    const x=d.data(),age=x&&x.lastSeen?(Date.now()-x.lastSeen.toMillis())/60000:1e9,on=age<20&&x.listenerConnected;
-    $('dot').className='dot'+(on?' on':'');$('devtxt').textContent=on?'Samsung متصل':(x&&x.lastSeen?'Samsung غير متصل':'Samsung لم يتصل بعد');
-    $('devbox').innerHTML=`<b>جهاز Samsung</b><div>${on?'🟢 متصل':'🔴 غير متصل'}</div><div class="sub" style="direction:rtl">آخر اتصال: ${x?fmt(x.lastSeen):'—'}</div><div class="sub" style="direction:rtl">قراءة الإشعارات: ${x&&x.listenerConnected?'مفعّلة':'غير مفعّلة'}</div>`}));
+  unsub.push(db.collection('devices').doc('samsung-tab').onSnapshot(d=>{dev=d.data()||null;updateDev()}));
 });
 async function sha(buf){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(b=>b.toString(16).padStart(2,'0')).join('')}
 let cur=null;
