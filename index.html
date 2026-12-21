@@ -110,9 +110,10 @@ function item(t,raw){return `<div class="it ${t.status}"><span class="tag ${t.st
 const isE=t=>t.status==='entered';
 const OWN='36563666';
 function isOut(t){
- const raw=String(t.raw||''),own=String((t.sender||'')+' '+(t.phone||'')).includes(OWN);
- const bl=[...raw.matchAll(/(?:المستفيد|المستلم)\s*[:：]?\s*([^\r\n]*)/g)];
- return own||(bl.length>0&&!bl.some(m=>m[1].includes(OWN)))}
+ const raw=String(t.raw||''),rx=new RegExp('(?<!\\d)'+OWN+'(?!\\d)');
+ const own=rx.test(String((t.sender||'')+' '+(t.phone||'')));
+ const bl=[...raw.matchAll(/(?:المستفيد|المستلم)\s*[:：]?\s*([^\r\n]*(?:\r?\n[^\r\n]*)?)/g)];
+ return own||(bl.length>0&&!bl.some(m=>rx.test(m[1])))}
 function toast(m){const e=$('toast');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
 function cp(v){const done=()=>toast('تم النسخ');
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done,()=>fb(v,done))}else fb(v,done)}
