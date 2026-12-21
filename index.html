@@ -108,6 +108,8 @@ function fmt(ts){return ts&&ts.toDate?ts.toDate().toLocaleString('ar',{dateStyle
 function item(t,raw){return `<div class="it ${t.status}"><span class="tag ${t.status}">${ST[t.status]}</span><div class="amt">${t.amount!=null?t.amount.toLocaleString('en'):'؟'} MRU</div>
 <div class="sub">${esc(t.bank)} · ${esc(t.account||'')} · ${esc(t.sender||'—')} ${esc(t.phone||'')}</div><div class="sub" style="font-weight:700;color:var(--tx,inherit)">رقم المعاملة: ${esc(t.ref||'غير متوفر')}</div><div class="sub">${fmt(t.occurredAt)}${t.enteredByName?' · '+esc(t.enteredByName):''}</div>${raw?`<div class="sub" style="white-space:pre-wrap">${esc(t.raw)}</div>`:''}</div>`}
 const isE=t=>t.status==='entered';
+const OWN='36563666';
+function isOut(t){return t.direction==='out'||/المستفيد|المستلم/.test(t.raw||'')||String((t.sender||'')+' '+(t.phone||'')).includes(OWN)}
 function toast(m){const e=$('toast');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
 function cp(v){const done=()=>toast('تم النسخ');
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done,()=>fb(v,done))}else fb(v,done)}
@@ -191,7 +193,7 @@ auth.onAuthStateChanged(async u=>{
   if(!me||!['staff','admin'].includes(me.role)){alert('هذا الحساب غير مصرح له بلوحة التحكم');auth.signOut();return}
   $('login').style.display='none';$('app').style.display='block';
   $('me').innerHTML=`<b>${esc(me.name||u.email)}</b><div class="sub" style="direction:rtl">${esc(me.role)}</div>`;
-  unsub.push(db.collection('transfers').orderBy('occurredAt','desc').limit(300).onSnapshot(s=>{if(!first)s.docChanges().forEach(c=>{if(c.type==='added'&&c.doc.data().status!=='entered')showNew(c.doc.data())});first=false;transfers=s.docs.map(d=>({id:d.id,...d.data()}));render()}));
+  unsub.push(db.collection('transfers').orderBy('occurredAt','desc').limit(300).onSnapshot(s=>{if(!first)s.docChanges().forEach(c=>{if(c.type==='added'&&c.doc.data().status!=='entered')showNew(c.doc.data())});first=false;transfers=s.docs.map(d=>({id:d.id,...d.data()})).filter(t=>!isOut(t));render()}));
   unsub.push(db.collection('logs').orderBy('at','desc').limit(50).onSnapshot(s=>{logs=s.docs.map(d=>d.data());drawLogs()}));
   unsub.push(db.collection('receipts').orderBy('at','desc').limit(30).onSnapshot(s=>{$('rclist').innerHTML=s.docs.map(d=>{const r=d.data();return `<div class="it entered"><div class="amt" style="text-decoration:none;color:inherit">${esc(r.amounts&&r.amounts[0])} MRU</div><div class="sub" style="direction:rtl">${fmt(r.at)} · ${esc(r.byName)} · ${esc(r.mode)}</div></div>`}).join('')}));
   unsub.push(db.collection('devices').doc('samsung-tab').onSnapshot(d=>{dev=d.data()||null;updateDev()}));
