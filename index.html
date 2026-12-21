@@ -109,7 +109,10 @@ function item(t,raw){return `<div class="it ${t.status}"><span class="tag ${t.st
 <div class="sub">${esc(t.bank)} · ${esc(t.account||'')} · ${esc(t.sender||'—')} ${esc(t.phone||'')}</div><div class="sub" style="font-weight:700;color:var(--tx,inherit)">رقم المعاملة: ${esc(t.ref||'غير متوفر')}</div><div class="sub">${fmt(t.occurredAt)}${t.enteredByName?' · '+esc(t.enteredByName):''}</div>${raw?`<div class="sub" style="white-space:pre-wrap">${esc(t.raw)}</div>`:''}</div>`}
 const isE=t=>t.status==='entered';
 const OWN='36563666';
-function isOut(t){return t.direction==='out'||/المستفيد|المستلم/.test(t.raw||'')||String((t.sender||'')+' '+(t.phone||'')).includes(OWN)}
+function isOut(t){
+ const raw=String(t.raw||''),own=String((t.sender||'')+' '+(t.phone||'')).includes(OWN);
+ const bl=[...raw.matchAll(/(?:المستفيد|المستلم)\s*[:：]?\s*([^\r\n]*)/g)];
+ return own||(bl.length>0&&!bl.some(m=>m[1].includes(OWN)))}
 function toast(m){const e=$('toast');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
 function cp(v){const done=()=>toast('تم النسخ');
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done,()=>fb(v,done))}else fb(v,done)}
