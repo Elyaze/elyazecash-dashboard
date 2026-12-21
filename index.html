@@ -76,7 +76,7 @@ nav .on svg{color:#fff;stroke:#fff}
  <button class="big" onclick="document.getElementById('file').click()">فحص إيصال جديد</button>
  <div id="scanres"></div><h4>آخر الإيصالات</h4><div id="rclist"></div>
 </section>
-<section class="tab" id="t-rp"><div class="box"><b>رأس المال (MRU)</b><div style="display:flex;gap:8px;margin-top:8px"><input id="cap" type="number" inputmode="decimal" placeholder="مثال: 2000000" style="flex:1;margin:0"><button class="big" style="width:auto;padding:0 18px;margin:0" onclick="saveCap()">حفظ</button></div><div class="sub" style="direction:rtl;text-align:right" id="capnote"></div></div><div id="hov"></div><div id="rep" style="display:none"></div></section>
+<section class="tab" id="t-rp"><div class="box" id="capbox"></div><div id="hov"></div><div id="rep" style="display:none"></div></section>
 <section class="tab" id="t-st"><div class="box" id="me"></div><div class="box" id="devbox"></div><button class="big" style="background:var(--r)" onclick="auth.signOut()">تسجيل الخروج</button></section>
 </main>
 <nav id="nav"></nav>
@@ -206,11 +206,19 @@ let capital=null,handovers=[];
 const APPN={bankily:'Bankily',sedad:'Sedad',masrivi:'Masrivi',bimbank:'Bimbank',mobcash:'Mobcash',teamcash:'Teamcash'};
 const nfm=v=>Number(v).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fv=f=>f==null?null:('doubleValue' in f?f.doubleValue:('integerValue' in f?Number(f.integerValue):null));
+let capEdit=false;
+const isAdmin=()=>me&&me.role==='admin';
 async function saveCap(){const v=parseFloat($('cap').value);if(!(v>0)){toast('اكتب رأس المال');return}
- try{await db.collection('settings').doc('main').set({capital:v});toast('تم الحفظ')}catch(e){toast('تعذر الحفظ (تحقق من القواعد)')}}
+ if(!confirm('تأكيد رأس المال: '+nfm(v)+' MRU؟ سيُحسب عليه كل التسليمات.'))return;
+ try{await db.collection('settings').doc('main').set({capital:v});capEdit=false;toast('تم الحفظ')}catch(e){toast('تعذر الحفظ')}}
+function editCap(){if(!isAdmin())return;if(!confirm('تغيير رأس المال يغيّر حساب كل العمليات. متابعة؟'))return;capEdit=true;drawCap()}
+function drawCap(){const el=$('capbox');if(!el)return;
+ const inp='<div style="display:flex;gap:8px;margin-top:8px"><input id="cap" type="text" inputmode="decimal" placeholder="مثال: 281441.19" style="flex:1;margin:0"><button class="big" style="width:auto;padding:0 18px;margin:0" onclick="saveCap()">حفظ</button></div>';
+ if(capital==null)el.innerHTML='<b>رأس المال (MRU)</b>'+(isAdmin()?inp:'<div class="sub" style="direction:rtl;text-align:right">لم يحدده المدير بعد</div>');
+ else if(capEdit&&isAdmin())el.innerHTML='<b>تعديل رأس المال (MRU)</b>'+inp;
+ else el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><div><b>رأس المال</b><div style="font-size:18px;font-weight:700" dir="ltr">${nfm(capital)} MRU</div></div>${isAdmin()?'<button class="big" style="width:auto;padding:0 16px;margin:0;background:var(--g)" onclick="editCap()">تعديل</button>':'<span class="sub">🔒 مقفل</span>'}</div>`}
 function drawHov(){
- if($('cap')&&capital!=null&&document.activeElement!==$('cap'))$('cap').value=capital;
- $('capnote').textContent=capital==null?'أدخل رأس المال لتظهر الفروقات':'';
+ if(!($('cap')&&document.activeElement===$('cap')))drawCap();
  $('hov').innerHTML=handovers.map(h=>{const b=h.balances||{},sum=Object.values(b).reduce((x,y)=>x+Number(y||0),0),cash=Number(h.cash||0);
   const have=capital!=null,exp=have?capital-sum:null,diff=have?cash-exp:null;
   const d=diff==null?'':(Math.abs(diff)<0.005?'<div style="font-size:12px;padding:4px 12px;border-radius:999px;background:#e6f6ec;color:#1f8a4c">مطابق</div>':diff<0?`<div style="font-size:12px;padding:4px 12px;border-radius:999px;background:#fdeaea;color:#c0392b">نقص ${nfm(-diff)}</div>`:`<div style="font-size:12px;padding:4px 12px;border-radius:999px;background:#fff4d6;color:#8a6d00">زيادة ${nfm(diff)}</div>`);
@@ -228,6 +236,7 @@ auth.onAuthStateChanged(async u=>{
   if(!me||!['staff','admin'].includes(me.role)){alert('هذا الحساب غير مصرح له بلوحة التحكم');auth.signOut();return}
   $('login').style.display='none';$('app').style.display='block';
   $('me').innerHTML=`<b>${esc(me.name||u.email)}</b><div class="sub" style="direction:rtl">${esc(me.role)}</div>`;
+  drawCap();
   unsub.push(db.collection('transfers').orderBy('occurredAt','desc').limit(300).onSnapshot(s=>{if(!first)s.docChanges().forEach(c=>{if(c.type==='added'&&c.doc.data().status!=='entered')showNew(c.doc.data())});first=false;transfers=s.docs.map(d=>({id:d.id,...d.data()})).filter(t=>!isOut(t));render()}));
   unsub.push(db.collection('logs').orderBy('at','desc').limit(50).onSnapshot(s=>{logs=s.docs.map(d=>d.data());drawLogs()}));
   unsub.push(db.collection('receipts').orderBy('at','desc').limit(30).onSnapshot(s=>{$('rclist').innerHTML=s.docs.map(d=>{const r=d.data();return `<div class="it entered"><div class="amt" style="text-decoration:none;color:inherit">${esc(r.amounts&&r.amounts[0])} MRU</div><div class="sub" style="direction:rtl">${fmt(r.at)} · ${esc(r.byName)} · ${esc(r.mode)}</div></div>`}).join('')}));
