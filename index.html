@@ -77,7 +77,7 @@ nav .on svg{color:#fff;stroke:#fff}
  <div id="scanres"></div><h4>آخر الإيصالات</h4><div id="rclist"></div>
 </section>
 <section class="tab" id="t-rp"><div class="box" id="capbox"></div><div id="sal"></div><div id="hov"></div><div id="rep" style="display:none"></div></section>
-<section class="tab" id="t-st"><div class="box" id="me"></div><div class="box" id="devbox"></div><button class="big" style="background:var(--r)" onclick="auth.signOut()">تسجيل الخروج</button></section>
+<section class="tab" id="t-st"><div class="box" id="me"></div><div class="box" id="devbox"></div><div class="box" id="wipebox" style="display:none"><b>مسح بيانات التجربة</b><div class="sub" style="direction:rtl;text-align:right;margin:4px 0 10px">يمسح التسليمات والإشعارات والصفحة الرئيسية والسجل. لا رجعة فيه. لا يمسح رأس المال ولا الحسابات.</div><button class="big" style="background:#fbe3e3;color:#a32d2d;margin:0" onclick="wipeAll()">مسح البيانات</button></div><button class="big" style="background:var(--r)" onclick="auth.signOut()">تسجيل الخروج</button></section>
 </main>
 <nav id="nav"></nav>
 </div>
@@ -214,6 +214,12 @@ async function saveCap(){const v=parseFloat($('cap').value);if(!(v>0)){toast('ا
 function editCap(){if(!isAdmin())return;if(!confirm('تغيير رأس المال يغيّر حساب كل العمليات. متابعة؟'))return;capEdit=true;drawCap()}
 const totOf=h=>Object.values(h.balances||{}).reduce((x,y)=>x+Number(y||0),0)+Number(h.cash||0);
 const curCap=()=>handovers.length?totOf(handovers[0]):capital;
+async function wipeAll(){if(!isAdmin())return;
+ if(!confirm('سيُمسح كل شيء: التسليمات والإشعارات والصفحة الرئيسية والسجل. لا رجعة فيه. متابعة؟'))return;
+ if(!confirm('تأكيد أخير: هل أنت متأكد من المسح؟'))return;
+ const cols=['handovers','transfers','logs','receipts','receiptHashes','shots'];let n=0;
+ try{for(const c of cols){for(;;){const sn=await db.collection(c).limit(400).get();if(sn.empty)break;const b=db.batch();sn.docs.forEach(d=>b.delete(d.ref));await b.commit();n+=sn.size}}
+  toast('تم المسح ('+n+')')}catch(e){toast('تعذر المسح: انشر قواعد Firebase الجديدة أولاً')}}
 function drawCap(){const el=$('capbox');if(!el)return;
  const inp='<div style="display:flex;gap:8px;margin-top:8px"><input id="cap" type="text" inputmode="decimal" placeholder="مثال: 281441.19" style="flex:1;margin:0"><button class="big" style="width:auto;padding:0 18px;margin:0" onclick="saveCap()">حفظ</button></div>';
  el.className=(capital==null||(capEdit&&isAdmin()))?'box':'';
@@ -252,7 +258,7 @@ auth.onAuthStateChanged(async u=>{
   if(!me||!['staff','admin'].includes(me.role)){alert('هذا الحساب غير مصرح له بلوحة التحكم');auth.signOut();return}
   $('login').style.display='none';$('app').style.display='block';
   $('me').innerHTML=`<b>${esc(me.name||u.email)}</b><div class="sub" style="direction:rtl">${esc(me.role)}</div>`;
-  drawCap();
+  drawCap();$('wipebox').style.display=isAdmin()?'block':'none';
   unsub.push(db.collection('transfers').orderBy('occurredAt','desc').limit(300).onSnapshot(s=>{if(!first)s.docChanges().forEach(c=>{if(c.type==='added'&&c.doc.data().status!=='entered')showNew(c.doc.data())});first=false;transfers=s.docs.map(d=>({id:d.id,...d.data()})).filter(t=>!isOut(t));render()}));
   unsub.push(db.collection('logs').orderBy('at','desc').limit(50).onSnapshot(s=>{logs=s.docs.map(d=>d.data());drawLogs()}));
   unsub.push(db.collection('receipts').orderBy('at','desc').limit(30).onSnapshot(s=>{$('rclist').innerHTML=s.docs.map(d=>{const r=d.data();return `<div class="it entered"><div class="amt" style="text-decoration:none;color:inherit">${esc(r.amounts&&r.amounts[0])} MRU</div><div class="sub" style="direction:rtl">${fmt(r.at)} · ${esc(r.byName)} · ${esc(r.mode)}</div></div>`}).join('')}));
