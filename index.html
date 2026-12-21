@@ -77,8 +77,7 @@ nav .on svg{color:#fff;stroke:#fff}
  <div id="scanres"></div><h4>آخر الإيصالات</h4><div id="rclist"></div>
 </section>
 <section class="tab" id="t-bl"><div class="box" id="blbox"><div style="display:flex;justify-content:space-between;align-items:center"><b>القائمة السوداء</b><span id="blcount" style="font-size:12px;background:#fcebeb;color:#791f1f;padding:3px 10px;border-radius:20px">0 أرقام</span></div><div class="sub" style="direction:rtl;text-align:right;margin:4px 0 8px">أرقام المحتالين. تظهر على أي حوالة منها تحذير أحمر. لا يمنع الشحن.</div><input class="q" id="blp" type="tel" inputmode="numeric" placeholder="اكتب رقم الهاتف فقط" dir="ltr" style="margin-bottom:8px"><div class="sub" style="direction:rtl;text-align:right;margin-bottom:8px">يتعرف التطبيق على الاسم والمحفظة من حوالات هذا الرقم.</div><button class="big" style="margin:0 0 8px" onclick="blAdd()">إضافة</button></div><div id="bllist"></div></section>
-<section class="tab" id="t-mt"><div class="box" id="wmbox"></div></section>
-<section class="tab" id="t-rp"><div class="box" id="capbox"></div><div id="sal"></div><div id="hov"></div><div id="rep" style="display:none"></div></section>
+<section class="tab" id="t-rp"><div id="rpseg" style="display:flex;gap:4px;background:#fff;border-radius:14px;padding:4px;margin-bottom:10px"><button id="sg-rp" onclick="rpSeg('rp')">التقارير</button><button id="sg-mt" onclick="rpSeg('mt')">المطابقة</button></div><div id="rp-main"><div class="box" id="capbox"></div><div id="sal"></div><div id="hov"></div><div id="rep" style="display:none"></div></div><div id="rp-mt" style="display:none"><div class="box" id="wmbox"></div></div></section>
 <section class="tab" id="t-st"><div class="box" id="me"></div><div class="box" id="devbox"></div><div class="box" id="wipebox" style="display:none"><b>مسح بيانات التجربة</b><div class="sub" style="direction:rtl;text-align:right;margin:4px 0 10px">يمسح التسليمات والإشعارات والصفحة الرئيسية والسجل. لا رجعة فيه. لا يمسح رأس المال ولا الحسابات.</div><button class="big" style="background:#fbe3e3;color:#a32d2d;margin:0" onclick="wipeAll()">مسح البيانات</button></div><button class="big" style="background:var(--r)" onclick="auth.signOut()">تسجيل الخروج</button></section>
 </main>
 <nav id="nav"></nav>
@@ -100,13 +99,13 @@ const tms=t=>t.occurredAt&&t.occurredAt.toMillis?t.occurredAt.toMillis():0,hm=ms
 const longDay=ms=>{const d=new Date(ms);return DAYS[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()};
 const $=id=>document.getElementById(id);
 const ST={pending:'لم تشحن',entered:'تم الشحن',review:'لم تشحن'};
-const tabs=[['home','الرئيسية'],['nt','الإشعارات'],['mt','المطابقة'],['bl','السوداء'],['rp','التقارير'],['st','الإعدادات']];
+const tabs=[['home','الرئيسية'],['nt','الإشعارات'],['bl','السوداء'],['rp','التقارير'],['st','الإعدادات']];
 const IC={mt:'<path d="M15 8h.01"/><path d="M11.5 21h-5.5a3 3 0 0 1-3-3v-12a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v6"/><path d="M3 16l5-5c.9-.9 2.1-.9 3 0l3 3"/><path d="M14 14l1-1c.7-.7 1.6-.9 2.4-.5"/><path d="M15 19l2 2l4-4"/>',bl:'<circle cx="12" cy="12" r="9"/><path d="M5.7 5.7l12.6 12.6"/>',home:'<path d="M5 12l-2 0l9-9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path d="M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6"/>',nt:'<path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/>',rp:'<path d="M3 13a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/><path d="M15 9a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/><path d="M9 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/>',st:'<path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0-6 0"/>'};
 let curTab='home';
-$('nav').innerHTML='<svg class="bg" id="navbg"></svg>'+tabs.map(([k,n],i)=>`<button class="ni" id="n-${k}" style="right:${i*100/tabs.length}%;width:${100/tabs.length}%" onclick="go('${k}')"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${n}</span></button>`).join('');
+$('nav').innerHTML='<svg class="bg" id="navbg"></svg>'+tabs.map(([k,n],i)=>`<button class="ni" id="n-${k}" style="right:${i*20}%" onclick="go('${k}')"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${n}</span></button>`).join('');
 let navCx=null,navAnim=0;
 function navPath(cx,W,H,top){return `M18,${top} L${cx-52},${top} C${cx-30},${top} ${cx-34},${top+28} ${cx},${top+28} C${cx+34},${top+28} ${cx+30},${top} ${cx+52},${top} L${W-18},${top} Q${W},${top} ${W},${top+18} L${W},${H-18} Q${W},${H} ${W-18},${H} L18,${H} Q0,${H} 0,${H-18} L0,${top+18} Q0,${top} 18,${top} Z`}
-function drawNav(){const nav=$('nav'),W=nav.offsetWidth||360,H=84,top=24,i=tabs.findIndex(t=>t[0]===curTab),to=W-(i+.5)*W/tabs.length;
+function drawNav(){const nav=$('nav'),W=nav.offsetWidth||360,H=84,top=24,i=tabs.findIndex(t=>t[0]===curTab),to=W-(i+.5)*W/5;
  $('navbg').setAttribute('viewBox',`0 0 ${W} ${H}`);
  tabs.forEach(([k])=>{$('n-'+k).querySelector('svg').style.top=(k===curTab?top+2-12:top+14)+'px'});
  const paint=cx=>{$('navbg').innerHTML=`<path fill="#fff" d="${navPath(cx,W,H,top)}"/><circle cx="${cx}" cy="${top+2}" r="25" fill="#2f4b82"/>`};
@@ -115,8 +114,9 @@ function drawNav(){const nav=$('nav'),W=nav.offsetWidth||360,H=84,top=24,i=tabs.
  const from=navCx,t0=performance.now(),D=280;
  const step=n=>{const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);navCx=from+(to-from)*e;paint(navCx);if(p<1)navAnim=requestAnimationFrame(step)};
  navAnim=requestAnimationFrame(step)}
+function rpSeg(k){['rp','mt'].forEach(x=>{const b=$('sg-'+x);b.style.cssText='flex:1;border:0;border-radius:10px;padding:8px;font:inherit;font-size:13px;'+(x===k?'background:#2f4b82;color:#fff':'background:#f3f6fb;color:#6f7f99')});$('rp-main').style.display=k==='rp'?'':'none';$('rp-mt').style.display=k==='mt'?'':'none'}
 function go(k){curTab=k;tabs.forEach(([t])=>{$('t-'+t).classList.toggle('show',t===k);$('n-'+t).classList.toggle('on',t===k)});drawNav()}
-addEventListener('resize',drawNav);
+addEventListener('resize',drawNav);rpSeg('rp');
 go('home');
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function fmt(ts){return ts&&ts.toDate?ts.toDate().toLocaleString('ar',{dateStyle:'short',timeStyle:'short'}):''}
