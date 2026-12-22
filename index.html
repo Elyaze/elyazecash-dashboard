@@ -133,7 +133,7 @@ function drawNav(){const nav=$('nav'),W=nav.offsetWidth||360,H=84,top=24,i=tabs.
  const step=n=>{const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);navCx=from+(to-from)*e;paint(navCx);if(p<1)navAnim=requestAnimationFrame(step)};
  navAnim=requestAnimationFrame(step)}
 
-const DASH_V='v35';
+const DASH_V='v36';
 function dutyInfo(now){
  const d=new Date(now),h=d.getHours(),day=h>=8&&h<20;
  const st=new Date(d);st.setMinutes(0,0,0);
@@ -663,7 +663,8 @@ function waH(id){const h=handovers.find(x=>x.id===id);if(!h)return;const num=WA_
  try{navigator.clipboard.write([new ClipboardItem({'image/png':bl})]).then(()=>{toast('نُسخت الصورة، الصقها في المحادثة وأرسلها');location.href=url},()=>{toast('تعذر نسخ الصورة، استخدم زر إرسال للعامل');location.href=url});copied=true}catch(e){}
  if(!copied){toast('تعذر نسخ الصورة، استخدم زر إرسال للعامل');location.href=url}}
 const CMP_TOL=500,CMPK={bankily:'Bankily',sedad:'Sedad',masrivi:'Masrivi',bimbank:'Bimbank'};
-function hCmp(h){
+const CMP_ON=false;
+function hCmp(h){if(!CMP_ON)return'';
  const sg=v=>(v>0?'+':v<0?'−':'')+nfm(Math.abs(v));
  const wrap=(badge,inner)=>`<div style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div style="font-size:15px;font-weight:600">مقارنة الأرصدة بالحوالات</div>${badge}</div>${inner}</div>`;
  const note=t=>wrap('',`<div style="background:#f6f8fc;color:#7a86a3;border-radius:12px;padding:8px 12px;font-size:12px">${t}</div>`);
