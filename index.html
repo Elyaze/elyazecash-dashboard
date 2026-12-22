@@ -118,7 +118,7 @@ function drawNav(){const nav=$('nav'),W=nav.offsetWidth||360,H=84,top=24,i=tabs.
  const step=n=>{const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);navCx=from+(to-from)*e;paint(navCx);if(p<1)navAnim=requestAnimationFrame(step)};
  navAnim=requestAnimationFrame(step)}
 
-const DASH_V='v31';
+const DASH_V='v32';
 function dutyInfo(now){
  const d=new Date(now),h=d.getHours(),day=h>=8&&h<20;
  const st=new Date(d);st.setMinutes(0,0,0);
@@ -302,6 +302,7 @@ function row(t){const e=isE(t),who=t.sender||t.phone||'مرسل غير معرو�
 let allTx=[],ntMode='all',ntDay=mid(Date.now()),ntJump=false;
 const FEE_IN=0.05,FEE_OUT=0.02;
 const r2=x=>Math.round((x+1e-9)*100)/100;
+function tFee(t){const m=/total\s*TTC\s*:?\s*([0-9][0-9\s.,]*)\s*MRU/i.exec(String(t.raw||''));if(m&&t.bank==='Masrivi'){const ttc=Number(m[1].replace(/\s/g,'').replace(',','.')),a=Number(t.amount),d=Math.round((ttc-a)*100)/100;if(ttc>=a&&d<5000)return {svc:d,tof:0,tte:0,total:d,exact:true}}return wFee(t.bank,t.amount)}
 function wFee(bank,amt){
  amt=Number(amt);if(!(amt>=0))return null;
  let tier=null;
@@ -329,21 +330,22 @@ function wFee(bank,amt){
 }
 const f2=v=>Number(v).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
 const BANKN={Bankily:'Bankily',Sedad:'Sedad',Masrivi:'Masrivi',Bimbank:'Bimbank'};
-function feeLine(t){const f=wFee(t.bank,t.amount);
+function feeLine(t){const f=tFee(t);
  if(!f)return `<div style="margin-top:6px;background:#f1f2f5;color:#6b7280;border-radius:8px;padding:6px 10px;font-size:13px">رسومه غير معروفة بعد</div>`;
  if(f.total===0)return `<div style="margin-top:6px;background:#e6f2ea;color:#1f7a55;border-radius:8px;padding:6px 10px;font-size:13px">بلا رسوم (حتى 1,000 مجاني)</div>`;
+ if(f.exact)return `<div style="margin-top:6px;background:#fcebeb;color:#a32d2d;border-radius:8px;padding:6px 10px;font-size:13px" dir="rtl">رسوم السحب (من الإجمالي في الإيصال) = <b dir="ltr">${f2(f.total)}</b></div>`;
  return `<div style="margin-top:6px;background:#fcebeb;color:#a32d2d;border-radius:8px;padding:6px 10px;font-size:13px" dir="rtl">رسوم السحب (<span dir="ltr">${f2(f.svc)} + ${f2(f.tof)} + ${f2(f.tte)}</span>) = <b dir="ltr">${f2(f.total)}</b></div>`}
 function shiftOf(ms){const h=new Date(ms).getHours();return h>=8&&h<20?'داه':'أحمد'}
 function wTag(t){const ms=tms(t);if(!ms)return '';const d=shiftOf(ms)==='داه';return `<span style="display:inline-block;margin-top:6px;font-size:12px;border-radius:8px;padding:3px 10px;${d?'background:#e6f1fb;color:#185FA5':'background:#faeeda;color:#854f0b'}">${d?'داه':'أحمد'}</span>`}
 function workerCard(outs){
  const o={'داه':{n:0,a:0,f:0},'أحمد':{n:0,a:0,f:0}};
- outs.forEach(t=>{const ms=tms(t);if(!ms)return;const w=o[shiftOf(ms)],f=wFee(t.bank,t.amount);w.n++;w.a+=Number(t.amount||0);if(f)w.f+=f.total});
+ outs.forEach(t=>{const ms=tms(t);if(!ms)return;const w=o[shiftOf(ms)],f=tFee(t);w.n++;w.a+=Number(t.amount||0);if(f)w.f+=f.total});
  const box=(nm,ini,bg,fg,sh)=>{const w=o[nm];return `<div style="flex:1;background:${bg};border-radius:12px;padding:10px"><div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><span style="width:24px;height:24px;border-radius:50%;background:#fff;color:${fg};display:flex;align-items:center;justify-content:center;font-weight:600">${ini}</span><b style="color:${fg}">${nm}</b></div><div style="font-size:12px;color:#6b7280">${sh}</div><div style="font-size:18px;font-weight:600;margin-top:4px" dir="ltr">− ${nf0(w.a)}</div><div style="font-size:12px;color:#6b7280">${w.n} سحوبات</div><div style="font-size:12px;color:#a32d2d;margin-top:2px">رسوم ${f2(w.f)}</div></div>`};
  return `<div style="background:#fff;border-radius:16px;padding:12px;margin-bottom:8px"><div style="font-weight:600;margin-bottom:8px">السحب حسب العامل</div><div style="display:flex;gap:8px">${box('داه','د','#e6f1fb','#185FA5','8 ص ← 8 م')}${box('أحمد','أ','#faeeda','#854f0b','8 م ← 8 ص')}</div></div>`}
 function feeCard(outs){
  if(!outs.length)return '';
  const by={};let tot=0,svc=0,tof=0,tte=0,kn=0,knAmt=0,unk=0;
- outs.forEach(t=>{const b=t.bank||'؟';const o=by[b]||(by[b]={n:0,fee:0,unk:0});o.n++;const f=wFee(t.bank,t.amount);
+ outs.forEach(t=>{const b=t.bank||'؟';const o=by[b]||(by[b]={n:0,fee:0,unk:0});o.n++;const f=tFee(t);
   if(!f){o.unk++;unk++;return}
   o.fee+=f.total;tot+=f.total;svc+=f.svc;tof+=f.tof;tte+=f.tte;kn++;knAmt+=Number(t.amount||0)});
  const row=(l,v,c)=>`<div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-top:1px solid #eef0f4"><span style="color:#6b7280">${l}</span><b style="color:${c||'#1e2a44'}" dir="ltr">${v}</b></div>`;
@@ -514,7 +516,7 @@ function prevHandover(h){const ix=handovers.indexOf(h);for(let i=ix+1;i<handover
 function hFees(h){const z={fees:0,n:0,unk:0};
  if(okH(h)){const ap=h.approvedAt&&h.approvedAt.toDate?h.approvedAt.toDate().getTime():null;if(ap!=null&&ap<FEES_FROM)return z}
  const end=h.at&&h.at.toDate?h.at.toDate().getTime():Date.now(),p=prevHandover(h),st=p&&p.at&&p.at.toDate?p.at.toDate().getTime():end-12*3600e3;
- let fees=0,n=0,unk=0;allTx.forEach(t=>{if(!isOut(t)||isRetOut(t))return;const ms=tms(t);if(!ms||ms<=st||ms>end)return;const f=wFee(t.bank,t.amount);n++;if(f)fees+=f.total;else unk++});
+ let fees=0,n=0,unk=0;allTx.forEach(t=>{if(!isOut(t)||isRetOut(t))return;const ms=tms(t);if(!ms||ms<=st||ms>end)return;const f=tFee(t);n++;if(f)fees+=f.total;else unk++});
  return {fees:Math.round(fees*100)/100,n,unk}}
 function hAdj(h){const prev=prevOf(h);if(prev==null)return null;const hf=hFees(h),d=totOf(h)-prev;return {d,adj:d+hf.fees,hf,prev}}
 const diffOf=h=>{const base=prevOf(h);return base==null?null:totOf(h)-base};
@@ -610,7 +612,7 @@ function hCmp(h){
  bk.forEach(k=>exp[k]=0);
  allTx.forEach(t=>{const a=Number(t.amount||0),k=bk.find(x=>CMPK[x]===t.bank),ms=tms(t);
   if(ms&&ms>st&&ms<=end&&k){
-   if(isOut(t)){exp[k]-=a;if(!isRetOut(t)){const f=wFee(t.bank,a);if(f)exp[k]-=f.total;else unk++}}
+   if(isOut(t)){exp[k]-=a;if(!isRetOut(t)){const f=tFee(t);if(f)exp[k]-=f.total;else unk++}}
    else exp[k]+=a}
   if(!isOut(t)&&isE(t)&&!isRetIn(t)){const em=t.enteredAt&&t.enteredAt.toMillis?t.enteredAt.toMillis():0;if(em>st&&em<=end)charged+=a}});
  let warns=0,rows='',cards='';
