@@ -142,7 +142,7 @@ function drawNav(){const nav=$('nav'),W=nav.offsetWidth||360,H=84,top=24,i=tabs.
  const step=n=>{const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);navCx=from+(to-from)*e;paint(navCx);if(p<1)navAnim=requestAnimationFrame(step)};
  navAnim=requestAnimationFrame(step)}
 
-const DASH_V='v39';
+const DASH_V='v40';
 try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const DASH_V='(v\d+)'/);if(m&&m[1]!==DASH_V&&!/[?&]r=/.test(location.search))location.replace(location.pathname+'?v='+m[1]+'&r='+Date.now())}).catch(()=>{})}catch(e){}
 function dutyInfo(now){
  const d=new Date(now),h=d.getHours(),day=h>=8&&h<20;
@@ -498,7 +498,7 @@ const blOf=t=>{const n=blN(t.phone);return n.length===8&&bl[n]!==undefined?bl[n]
 const blWarn=t=>{const r=blOf(t);if(r===null)return '';const x=[t.sender,WL[t.bank]||t.bank,r.r].filter(Boolean).join(' · ');return `<div style="margin-top:6px;background:#fcebeb;color:#a32d2d;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700">⚠ تحذير: رقم في القائمة السوداء${x?' · '+esc(x):''}</div>`};
 const blBd=t=>blOf(t)===null?'':'border:1.5px solid #e24b4a;';
 function blInfo(k){const l=transfers.filter(t=>blN(t.phone)===k).sort((a,b)=>tms(b)-tms(a));return {n:l.length,name:l.length?(l[0].sender||''):'',bank:l.length?l[0].bank:''}}
-const isSup=t=>{if(!isOut(t)||!t.raw)return false;const m=/(?:المستفيد|المستلم)\s*[:：]?\s*[^\r\n]*(?:\r?\n[^\r\n]*)?/.exec(t.raw);return !!m&&/\d{12,}/.test(m[0])};
+const isSup=t=>{if(!isOut(t)||!t.raw)return false;const m=/(?:المستفيد|المستلم)\s*[:：]?\s*[^\r\n]*(?:\r?\n[^\r\n]*)?/.exec(t.raw);return !!m&&(/\d{12,}/.test(m[0])||new RegExp('(?<!\\d)'+OWN+'(?!\\d)').test(m[0]))};
 const cleanNm=x=>(x||'').replace(/[,،]?\s*\d{6,}\s*$/,'').trim();
 function drawBl(){const el=$('bllist');if(!el)return;const ks=Object.keys(bl).sort((a,b)=>(bl[b].t||0)-(bl[a].t||0));
  const cn=$('blcount');if(cn)cn.textContent=ks.length+' أرقام';
