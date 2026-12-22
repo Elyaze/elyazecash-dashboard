@@ -235,6 +235,47 @@ function row(t){const e=isE(t),who=t.sender||t.phone||'مرسل غير معرو�
 
 let allTx=[],ntMode='all',ntDay=mid(Date.now()),ntJump=false;
 const FEE_IN=0.05,FEE_OUT=0.02;
+const r2=x=>Math.round((x+1e-9)*100)/100;
+function wFee(bank,amt){
+ amt=Number(amt);if(!(amt>=0))return null;
+ let tier=null;
+ if(bank==='Bankily'){
+  if(amt<=1000)tier=[0];
+  else if(amt<=3000)tier=[4.31];
+  else if(amt<=100000)tier=[8.62];
+  else if(amt<=200000)tier=[17.25];
+  else if(amt<=300000)tier=[25.86];
+  else if(amt<=400000)tier=[34.48];
+  else if(amt<=500000)tier=[43.10];
+  else if(amt<=1000000)tier=[60.34];
+ }else if(bank==='Sedad'){
+  if(amt<=1000)tier=[0];
+  else if(amt<=4999)tier=[4.32];
+  else if(amt<=50000)tier=[8.62];
+ }else if(bank==='Masrivi'||bank==='Bimbank'){
+  if(amt<=1000)tier=[0];
+  else if(amt<=4000)tier=[5.00];
+  else if(amt<=30000)tier=[9.17];
+ }
+ if(!tier)return null;
+ const svc=tier[0],tof=r2(svc*0.2),tte=amt>=5000?Math.min(200,r2(amt*0.001)):0;
+ return{svc,tof,tte,total:r2(svc+tof+tte)};
+}
+const f2=v=>Number(v).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
+const BANKN={Bankily:'Bankily',Sedad:'Sedad',Masrivi:'Masrivi',Bimbank:'Bimbank'};
+function feeLine(t){const f=wFee(t.bank,t.amount);
+ if(!f)return `<div style="margin-top:6px;background:#f1f2f5;color:#6b7280;border-radius:8px;padding:6px 10px;font-size:13px">رسومه غير معروفة بعد</div>`;
+ if(f.total===0)return `<div style="margin-top:6px;background:#e6f2ea;color:#1f7a55;border-radius:8px;padding:6px 10px;font-size:13px">بلا رسوم (حتى 1,000 مجاني)</div>`;
+ return `<div style="margin-top:6px;background:#fcebeb;color:#a32d2d;border-radius:8px;padding:6px 10px;font-size:13px" dir="rtl">رسوم السحب (<span dir="ltr">${f2(f.svc)} + ${f2(f.tof)} + ${f2(f.tte)}</span>) = <b dir="ltr">${f2(f.total)}</b></div>`}
+function feeCard(outs){
+ if(!outs.length)return '';
+ const by={};let tot=0,svc=0,tof=0,tte=0,kn=0,knAmt=0,unk=0;
+ outs.forEach(t=>{const b=t.bank||'؟';const o=by[b]||(by[b]={n:0,fee:0,unk:0});o.n++;const f=wFee(t.bank,t.amount);
+  if(!f){o.unk++;unk++;return}
+  o.fee+=f.total;tot+=f.total;svc+=f.svc;tof+=f.tof;tte+=f.tte;kn++;knAmt+=Number(t.amount||0)});
+ const row=(l,v,c)=>`<div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-top:1px solid #eef0f4"><span style="color:#6b7280">${l}</span><b style="color:${c||'#1e2a44'}" dir="ltr">${v}</b></div>`;
+ const apps=Object.keys(by).map(b=>{const o=by[b];return row((WL[b]||b)+' · '+o.n+' سحب',o.fee?f2(o.fee)+(o.unk?' + ؟':''):(o.unk===o.n?'غير معروفة بعد':'0.00'),o.unk===o.n?'#8a93a3':'')}).join('');
+ return `<div style="background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:10px;box-shadow:0 2px 10px rgba(0,0,0,.06)"><div style="font-weight:700;font-size:15px;margin-bottom:8px">رسوم السحب</div><div style="background:#fcebeb;border-radius:10px;padding:10px 12px;margin-bottom:8px"><div style="font-size:12px;color:#a32d2d">إجمالي الرسوم المخصومة منا</div><div style="font-size:24px;font-weight:700;color:#a32d2d" dir="ltr">${f2(tot)} MRU</div></div><div style="display:flex;gap:8px;margin-bottom:6px"><div style="flex:1;background:#f3f6fb;border-radius:10px;padding:6px 10px"><div style="font-size:11px;color:#6b7280">سحوبات محسوبة</div><div style="font-weight:700">${kn}</div></div><div style="flex:1;background:#f3f6fb;border-radius:10px;padding:6px 10px"><div style="font-size:11px;color:#6b7280">مجموع المسحوب</div><div style="font-weight:700" dir="ltr">${nf0(knAmt)}</div></div></div>${row('رسوم الخدمة',f2(svc))}${row('ضريبة العمليات (20% من الخدمة)',f2(tof))}${row('ضريبة المعاملات الإلكترونية (0.1%)',f2(tte))}<div style="font-size:12px;font-weight:700;margin:8px 0 0;color:#2f4b82">حسب التطبيق</div>${apps}${unk?`<div style="font-size:12px;color:#8a6d00;background:#fdf3d8;border-radius:8px;padding:6px 10px;margin-top:8px">${unk} سحب رسومه غير معروفة بعد، لا يدخل في المجموع.</div>`:''}</div>`}
 const nf0=v=>Number(v).toLocaleString('en',{maximumFractionDigits:2});
 function bene(t){const m=String(t.raw||'').match(/(?:المستفيد|المستلم)\s*[:：]?\s*([^\r\n]*(?:\r?\n[^\r\n]*)?)/);const s=m?m[1].replace(/\s+/g,' ').trim():'';const ph=(s.match(/\d{8,}/)||[''])[0];return{name:s.replace(ph,'').replace(/[·\-–]/g,' ').replace(/\s+/g,' ').trim(),phone:ph}}
 let _rc=null;
@@ -250,7 +291,7 @@ function ntMoveDay(n){const t=mid(Date.now()),d=addD(ntDay,n);ntDay=Math.min(d,t
 function ntSetDate(v){if(!v)return;ntDay=Math.min(mid(new Date(v+'T00:00:00')),mid(Date.now()));ntJump=true;ntRender()}
 function ntCard(t){
  const out=isOut(t),ms=tms(t),amt=Number(t.amount||0);
- if(out){const b=bene(t);return `<div style="background:#fff;border-radius:20px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center">${isRetOut(t)?`<span style="font-size:12px;color:#444;background:#efefef;padding:4px 10px;border-radius:12px">إعادة · ليست سحباً</span><div style="font-size:20px;font-weight:700;color:#5e5e5e" dir="ltr">− ${nf0(amt)} MRU</div>`:`<span style="font-size:12px;color:#a32d2d;background:#fbe3e3;padding:4px 10px;border-radius:12px">سحب</span><div style="font-size:20px;font-weight:700;color:#a32d2d" dir="ltr">− ${nf0(amt)} MRU</div>`}</div><div style="font-size:14px;margin-top:6px;font-weight:700">${b.name||b.phone?'إلى: '+esc(b.name)+(b.phone?' · '+esc(b.phone):''):'مستفيد غير معروف'}</div><div style="font-size:12px;color:#6b7280;margin-top:4px">${esc(t.bank||'')} · ${ms?hm(ms):''}${isRetOut(t)?' · بلا عمولة':' · عمولتنا '+nf0(amt*FEE_OUT)}</div>${t.ref?`<div class="cl"><span style="font-size:12px;font-weight:700">رقم المعاملة: ${esc(t.ref)}</span>${cpb(t.ref)}</div>`:''}</div>`}
+ if(out){const b=bene(t);return `<div style="background:#fff;border-radius:20px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center">${isRetOut(t)?`<span style="font-size:12px;color:#444;background:#efefef;padding:4px 10px;border-radius:12px">إعادة · ليست سحباً</span><div style="font-size:20px;font-weight:700;color:#5e5e5e" dir="ltr">− ${nf0(amt)} MRU</div>`:`<span style="font-size:12px;color:#a32d2d;background:#fbe3e3;padding:4px 10px;border-radius:12px">سحب</span><div style="font-size:20px;font-weight:700;color:#a32d2d" dir="ltr">− ${nf0(amt)} MRU</div>`}</div><div style="font-size:14px;margin-top:6px;font-weight:700">${b.name||b.phone?'إلى: '+esc(b.name)+(b.phone?' · '+esc(b.phone):''):'مستفيد غير معروف'}</div><div style="font-size:12px;color:#6b7280;margin-top:4px">${esc(t.bank||'')} · ${ms?hm(ms):''}${isRetOut(t)?' · بلا عمولة':' · عمولتنا '+nf0(amt*FEE_OUT)}</div>${isRetOut(t)?'':feeLine(t)}${t.ref?`<div class="cl"><span style="font-size:12px;font-weight:700">رقم المعاملة: ${esc(t.ref)}</span>${cpb(t.ref)}</div>`:''}</div>`}
  const e=isE(t),dis=!e&&t.dismissedAt;
  const tag=isRetIn(t)?['أُعيدت إلى صاحبها ✓','#fff','#5e5e5e']:blOf(t)!==null?['يجب إعادتها إلى صاحبها','#a32d2d','#fbe3e3']:e?['شحن ✓','#0F6E56','#dff4ea']:(dis?['شحن · مُسح إشعارها','#8a6d00','#fff4d6']:['شحن','#0F6E56','#dff4ea']);
  const who=cleanNm(t.sender)||t.phone||'مرسل غير معروف';
@@ -272,7 +313,7 @@ function ntRender(){
  const tiles=(showIn?tile('الشحن اليوم','+ '+nf0(sIn),ins.length,'#1D9E75'):'')+(showOut?tile('السحب اليوم','− '+nf0(sOut),outs.length,'#d85a5a'):'');
  const line=(l,v,c)=>`<div style="display:flex;justify-content:space-between;font-size:13px;padding:2px 0"><span>${l}</span><b style="color:${c}">${nf0(v)}</b></div>`;
  const totC=(showIn?cIn:0)+(showOut?cOut:0);
- $('ntsum').innerHTML=`<div style="display:flex;gap:8px;margin-bottom:8px">${tiles}</div><details style="background:#eaf1fd;border-radius:12px;padding:8px 12px;margin-bottom:10px"><summary style="display:flex;justify-content:space-between;font-size:13px;color:#0C447C;font-weight:700;cursor:pointer;list-style:none"><span>عمولتنا اليوم ▾</span><span dir="ltr">${nf0(totC)} MRU</span></summary><div style="margin-top:6px">${showIn?line('من الشحن (5%) — المشحون فقط',cIn,'#1D9E75'):''}${showOut?line('من السحب (2%)',cOut,'#a32d2d'):''}</div></details>`;
+ $('ntsum').innerHTML=`<div style="display:flex;gap:8px;margin-bottom:8px">${tiles}</div>${showOut?feeCard(outs):''}<details style="background:#eaf1fd;border-radius:12px;padding:8px 12px;margin-bottom:10px"><summary style="display:flex;justify-content:space-between;font-size:13px;color:#0C447C;font-weight:700;cursor:pointer;list-style:none"><span>عمولتنا اليوم ▾</span><span dir="ltr">${nf0(totC)} MRU</span></summary><div style="margin-top:6px">${showIn?line('من الشحن (5%) — المشحون فقط',cIn,'#1D9E75'):''}${showOut?line('من السحب (2%)',cOut,'#a32d2d'):''}</div></details>`;
  let rows=allTx.filter(t=>ntMode==='all'||(ntMode==='out')===isOut(t));
  if(!nq)rows=rows.filter(t=>tms(t)>=ntDay&&tms(t)<addD(ntDay,1));
  if(nq)rows=rows.filter(t=>[t.ref,String(t.amount??''),t.phone,t.sender,t.account,t.raw].some(v=>String(v||'').toLowerCase().includes(nq)));
