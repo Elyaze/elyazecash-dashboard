@@ -133,7 +133,7 @@ function drawNav(){const nav=$('nav'),W=nav.offsetWidth||360,H=84,top=24,i=tabs.
  const step=n=>{const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);navCx=from+(to-from)*e;paint(navCx);if(p<1)navAnim=requestAnimationFrame(step)};
  navAnim=requestAnimationFrame(step)}
 
-const DASH_V='v34';
+const DASH_V='v35';
 function dutyInfo(now){
  const d=new Date(now),h=d.getHours(),day=h>=8&&h<20;
  const st=new Date(d);st.setMinutes(0,0,0);
@@ -509,13 +509,14 @@ let mhWho='',mhShift='',mhRes={};
 const MH_NM={bankily:'بنكيلي',sedad:'سداد',masrivi:'مصرفي',bimbank:'Bimbank',mobcash:'MobCash',teamcash:'TeamCash'};
 const MH_C={bankily:['#dcebff','#0C447C'],sedad:['#e3f6ec','#085041'],masrivi:['#f0e8ff','#3C3489'],bimbank:['#ffe8ee','#72243E'],mobcash:['#fff1d6','#854f0b'],teamcash:['#ffe3d6','#993c1d']};
 const mhZ=n=>String(n).padStart(2,'0'),mhYmd=d=>d.getFullYear()+'-'+mhZ(d.getMonth()+1)+'-'+mhZ(d.getDate());
+const MH_FROM=new Date(2026,11,22,0,0,0).getTime();
 function mhMissing(){if(!isAdmin()||!hovLoaded)return[];const now=Date.now(),out=[];
  for(let k=-2;k<=0;k++){const D=new Date();D.setHours(0,0,0,0);D.setDate(D.getDate()+k);
   const dEnd=new Date(D);dEnd.setHours(20,0,0,0);const nEnd=new Date(D);nEnd.setDate(nEnd.getDate()+1);nEnd.setHours(8,0,0,0);
-  [['داه',dEnd,' صباحية 8-20'],['أحمد',nEnd,' مسائية 20-8']].forEach(([w,e,suf])=>{const end=e.getTime();if(end>now)return;const label=mhYmd(D)+suf;
+  [['داه',dEnd,' صباحية 8-20'],['أحمد',nEnd,' مسائية 20-8']].forEach(([w,e,suf])=>{const end=e.getTime();if(end>now||end<MH_FROM)return;const label=mhYmd(D)+suf;
    const has=handovers.some(h=>h.worker===w&&(h.shift===label||(h.at&&h.at.toMillis&&h.at.toMillis()>=end-3*3600e3&&h.at.toMillis()<=end+6*3600e3)));
    if(!has)out.push({w,end,label,day:D})})}
- return out.sort((a,b)=>b.end-a.end).slice(0,2)}
+ return out.sort((a,b)=>b.end-a.end).slice(0,1)}
 function mhBtnDraw(){const el=$('mhbtn');if(!el)return;const m=mhMissing();if(!m.length){el.style.display='none';el.innerHTML='';return}
  window.__mhM=m;el.style.display='block';el.innerHTML=m.map((x,i)=>`<div style="background:#fff4d6;border-radius:22px;padding:14px;margin-top:10px"><div style="font-size:14px;color:#8a6d00;font-weight:600">لم يُرسل ${esc(x.w)} تسليم ورديته</div><div style="font-size:12px;color:#8a6d00;margin-top:2px">${esc(x.label)}</div><button onclick="mhOpen(${i})" style="margin-top:10px;width:100%;border:0;background:#fff;color:#2f6fe4;border-radius:16px;padding:12px;font:inherit;font-size:15px;font-weight:600">＋ إضافة تسليم ${esc(x.w)} يدوياً</button></div>`).join('')}
 setInterval(()=>{try{mhBtnDraw()}catch(e){}},60000);
