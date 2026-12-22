@@ -370,7 +370,7 @@ const nfm=v=>Number(v).toLocaleString('en',{minimumFractionDigits:2,maximumFract
 const fv=f=>f==null?null:('doubleValue' in f?f.doubleValue:('integerValue' in f?Number(f.integerValue):null));
 let capEdit=false;
 const isAdmin=()=>me&&me.role==='admin';
-async function saveCap(){const v=parseFloat($('cap').value);if(!(v>0)){toast('اكتب رأس المال');return}
+async function saveCap(){const v=parseFloat(String($('cap').value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٬,،\s]/g,'').replace('٫','.'));if(!(v>0)){toast('اكتب رأس المال');return}
  if(!confirm('تأكيد رأس المال: '+nfm(v)+' MRU؟ سيُحسب عليه كل التسليمات.'))return;
  try{await db.collection('settings').doc('main').set({capital:v});capEdit=false;toast('تم الحفظ')}catch(e){toast('تعذر الحفظ')}}
 function editCap(){if(!isAdmin())return;if(!confirm('تغيير رأس المال يغيّر حساب كل العمليات. متابعة؟'))return;capEdit=true;drawCap()}
