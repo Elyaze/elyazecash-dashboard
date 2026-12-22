@@ -118,21 +118,22 @@ function drawNav(){const nav=$('nav'),W=nav.offsetWidth||360,H=84,top=24,i=tabs.
  const step=n=>{const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);navCx=from+(to-from)*e;paint(navCx);if(p<1)navAnim=requestAnimationFrame(step)};
  navAnim=requestAnimationFrame(step)}
 
-const DASH_V='v29';
+const DASH_V='v30';
 function dutyInfo(now){
  const d=new Date(now),h=d.getHours(),day=h>=8&&h<20;
  const st=new Date(d);st.setMinutes(0,0,0);
  if(day)st.setHours(8);else{st.setHours(20);if(h<20)st.setDate(st.getDate()-1)}
  return {name:day?'داه':'أحمد',ini:day?'د':'أ',start:st.getTime(),end:st.getTime()+12*3600e3,from:day?'8:00 ص':'8:00 م',to:day?'8:00 م':'8:00 ص'}}
 
-const WATCH=[['أحمد','38038908'],['داه','33090354']];let delReq=[];
+const WATCH=[['أحمد','38038908'],['داه','33090354']];let delReq=[],wAck={};
 function watchWho(t){const d=((t.sender||'')+' '+(t.phone||'')+' '+(t.raw||'')).replace(/[^0-9]/g,'');for(const w of WATCH)if(d.includes(w[1]))return w[0];return null}
 function drawW(){const el=$('wbox');if(!el)return;let h='';
  if(isAdmin())delReq.forEach(r=>{h+=`<div style="background:#fff4e0;border:1.5px solid #f0b84a;border-radius:18px;padding:14px 16px;margin:0 0 10px"><div style="font-weight:700;color:#8a5a00;font-size:14px">طلب مسح الأرشيف من تابلت Samsung</div><div style="font-size:12px;color:#8a5a00;margin:4px 0 10px">لن يُنفَّذ المسح قبل موافقتك</div><div style="display:flex;gap:8px"><button onclick="decDel('${r.id}','approved')" style="flex:1;padding:10px;border:0;border-radius:12px;background:#0f6e56;color:#fff;font-size:14px">موافقة</button><button onclick="decDel('${r.id}','rejected')" style="flex:1;padding:10px;border:0;border-radius:12px;background:#fde8e8;color:#a32d2d;font-size:14px">رفض</button></div></div>`});
  const lim=Date.now()-7*864e5;
- (allTx||[]).filter(t=>tms(t)>=lim&&watchWho(t)).slice(0,10).forEach(t=>{const o=isOut(t),d=new Date(tms(t));h+=`<div style="background:#fdecec;border:1.5px solid #e24b4a;border-radius:18px;padding:12px 16px;margin:0 0 10px"><div style="font-size:13px;font-weight:700;color:#a32d2d">تنبيه خاص · محفظة ${esc(watchWho(t))} · مقفل</div><div style="font-size:24px;font-weight:700;margin-top:4px">${o?'−':'+'} ${esc(t.amount)} MRU</div><div style="font-size:12px;color:#5f6b7a;margin-top:2px">${esc(t.bank||'')} · ${d.getDate()}/${d.getMonth()+1} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}${t.sender?' · '+esc(cleanNm(t.sender)||t.sender):''}</div><div style="font-size:11px;color:#a32d2d;margin-top:6px">لا يمكن شطبه أو حذفه · يبقى 7 أيام</div></div>`});
+ (allTx||[]).filter(t=>tms(t)>=lim&&watchWho(t)&&!wAck[t.id]).slice(0,10).forEach(t=>{const o=isOut(t),d=new Date(tms(t));h+=`<div style="background:#fdecec;border:1.5px solid #e24b4a;border-radius:18px;padding:12px 16px;margin:0 0 10px"><div style="font-size:13px;font-weight:700;color:#a32d2d">تنبيه خاص · محفظة ${esc(watchWho(t))} · مقفل</div><div style="font-size:24px;font-weight:700;margin-top:4px">${o?'−':'+'} ${esc(t.amount)} MRU</div><div style="font-size:12px;color:#5f6b7a;margin-top:2px">${esc(t.bank||'')} · ${d.getDate()}/${d.getMonth()+1} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}${t.sender?' · '+esc(cleanNm(t.sender)||t.sender):''}</div><div style="font-size:11px;color:#a32d2d;margin-top:6px">لا يمكن شطبه أو حذفه · يُغلقه المالك فقط</div>${isAdmin()?`<button onclick="closeW('${t.id}')" style="margin-top:10px;width:100%;padding:10px;border-radius:12px;background:#fff;color:#a32d2d;border:1px solid #e24b4a;font-size:14px">تمت المراجعة · إغلاق</button>`:''}</div>`});
  el.innerHTML=h}
-async function decDel(id,st){if(!isAdmin())return;if(!confirm(st==='approved'?'الموافقة على مسح الأرشيف المحلي في التابلت؟':'رفض الطلب؟'))return;try{await db.collection('delRequests').doc(id).update({status:st,decidedAt:firebase.firestore.FieldValue.serverTimestamp()})}catch(e){alert('تعذّر الحفظ')}}
+async function closeW(id){if(!isAdmin()||!confirm('تأكيد: راجعتَ هذه الحوالة وتريد إغلاق التنبيه؟'))return;const t=(allTx||[]).find(x=>x.id===id)||{},TS=firebase.firestore.FieldValue.serverTimestamp();try{const b=db.batch();b.set(db.collection('watchAck').doc(id),{at:TS,by:me.uid});b.set(db.collection('logs').doc(),{action:'watch_close',byName:'المالك',amount:String(t.amount||''),mode:'owner',at:TS,by:me.uid});await b.commit()}catch(e){alert('تعذّر الإغلاق')}}
+async function decDel(id,st){if(!isAdmin())return;if(!confirm(st==='approved'?'الموافقة على مسح الأرشيف المحلي في التابلت؟':'رفض الطلب؟'))return;try{const TS=firebase.firestore.FieldValue.serverTimestamp(),b=db.batch();b.update(db.collection('delRequests').doc(id),{status:st,decidedAt:TS});b.set(db.collection('logs').doc(),{action:'wipe_'+st,byName:'المالك',mode:'owner',at:TS,by:me.uid});await b.commit()}catch(e){alert('تعذّر الحفظ')}}
 function drawDuty(){
  const el=$('duty');if(!el)return;
  const now=Date.now(),u=dutyInfo(now),ds=devState(),sv=dev&&dev.appVersion?(/^\d/.test(dev.appVersion)?'v'+dev.appVersion:dev.appVersion):'—';
@@ -610,7 +611,10 @@ async function delHandover(id){
   if(h.at){const sh=await db.collection('shots').where('at','==',h.at).get();sh.forEach(d=>{b.delete(d.ref);n++})}
   b.delete(db.collection('handovers').doc(id));await b.commit();toast('تم حذف التسليم'+(n?' و'+n+' بصمة':''))}
  catch(e){toast('تعذر الحذف: '+(e.code||e.message))}}
-let logs=[];function drawLogs(){const el=$('logs');if(el)el.innerHTML=logs.map(l=>`<div class="sub" style="direction:rtl">${fmt(l.at)} · ${esc(l.byName)} · ${esc(l.action)} · ${esc(l.amount)} MRU · ${esc(l.mode)}</div>`).join('')}
+let logs=[];
+const LGA={enter:['تم الشحن','#e3f4ec','#0f6e56'],unenter:['تراجع عن الشحن','#fff1d6','#8a5a00'],dismiss:['مسح إشعار حوالة','#fff1d6','#8a5a00'],watch_close:['أغلق تنبيهاً خاصاً','#fdecec','#a32d2d'],wipe_request:['طلب مسح الأرشيف','#fff1d6','#8a5a00'],wipe_approved:['وافق على مسح الأرشيف','#fdecec','#a32d2d'],wipe_rejected:['رفض مسح الأرشيف','#e3f4ec','#0f6e56']};
+function drawLogs(){const el=$('logs');if(!el)return;if(!isAdmin()){el.innerHTML='';return}
+ el.innerHTML='<div style="font-weight:700;margin:6px 0">سجل الإجراءات</div>'+logs.map(l=>{const a=LGA[l.action]||[l.action||'',"#eef1f6","#5f6b7a"];return `<div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #eee;direction:rtl"><div style="width:34px;height:34px;border-radius:12px;background:${a[1]};flex:none"></div><div style="flex:1"><div style="font-size:13px;font-weight:700;color:${a[2]}">${esc(l.byName||'')} · ${esc(a[0])}</div><div style="font-size:12px;color:#5f6b7a">${l.amount?esc(l.amount)+' MRU':''}${l.mode&&l.action==='dismiss'?' · '+esc(l.mode):''}</div></div><div style="font-size:12px;color:#5f6b7a">${fmt(l.at)}</div></div>`}).join('')}
 async function doLogin(){try{await auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value)}catch(e){$('lerr').style.display='block';$('lerr').textContent='فشل الدخول'}}
 auth.onAuthStateChanged(async u=>{
   unsub.forEach(f=>f());unsub=[];
@@ -623,10 +627,11 @@ auth.onAuthStateChanged(async u=>{
   unsub.push(db.collection('transfers').orderBy('occurredAt','desc').limit(300).onSnapshot(s=>{if(!first)s.docChanges().forEach(c=>{if(c.type==='added'&&c.doc.data().status!=='entered'&&!isOut(c.doc.data()))showNew(c.doc.data())});first=false;allTx=s.docs.map(d=>({id:d.id,...d.data()})).filter(t=>!isSup(t));transfers=allTx.filter(t=>!isOut(t));render();drawBl()}));
   unsub.push(db.collection('customers').onSnapshot(sn=>{cust={};sn.docs.forEach(d=>{const x=d.data();cust[d.id]={mob:x.mob||'',team:x.team||''}});render();try{ntRender()}catch(e){}},e=>{}));
   unsub.push(db.collection('blacklist').onSnapshot(sn=>{bl={};sn.docs.forEach(d=>{const x=d.data();bl[d.id]={r:x.reason||'',n:x.name||'',b:x.bank||'',t:x.createdAt&&x.createdAt.toMillis?x.createdAt.toMillis():0}});drawBl();render()},()=>{}));
-  unsub.push(db.collection('logs').orderBy('at','desc').limit(50).onSnapshot(s=>{logs=s.docs.map(d=>d.data());drawLogs()}));
+  unsub.push(db.collection('logs').orderBy('at','desc').limit(100).onSnapshot(s=>{logs=s.docs.map(d=>d.data());drawLogs()}));
   unsub.push(db.collection('receipts').orderBy('at','desc').limit(30).onSnapshot(s=>{$('rclist').innerHTML=s.docs.map(d=>{const r=d.data();return `<div class="it entered"><div class="amt" style="text-decoration:none;color:inherit">${esc(r.amounts&&r.amounts[0])} MRU</div><div class="sub" style="direction:rtl">${fmt(r.at)} · ${esc(r.byName)} · ${esc(r.mode)}</div></div>`}).join('')}));
   unsub.push(db.collection('settings').doc('main').onSnapshot(d=>{capital=d.exists&&d.data().capital!=null?Number(d.data().capital):null;drawHov()},()=>{}));
   unsub.push(db.collection('handovers').orderBy('at','desc').limit(60).onSnapshot(sn=>{handovers=sn.docs.map(d=>{const x=d.data(),bm=(x.balances||{}),o={};for(const k in bm)o[k]=bm[k];return {...x,balances:o,id:d.id}});drawHov();drawWM()},()=>{}));
+  unsub.push(db.collection('watchAck').onSnapshot(sn=>{wAck={};sn.docs.forEach(d=>wAck[d.id]=1);drawW()},()=>{}));
   unsub.push(db.collection('delRequests').where('status','==','pending').onSnapshot(sn=>{delReq=sn.docs.map(d=>({id:d.id,...d.data()}));drawW()},()=>{}));
   unsub.push(db.collection('devices').doc('samsung-tab').onSnapshot(d=>{dev=d.data()||null;updateDev()}));
 });
