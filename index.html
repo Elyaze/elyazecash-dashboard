@@ -68,6 +68,7 @@ nav .on svg{color:#fff;stroke:#fff}
 <main>
 <section class="tab show" id="t-home">
  <div class="banner" id="banner"></div><div class="newbar" id="newbar"></div>
+ <div id="wbox"></div>
  <div id="duty"></div>
  <div class="strip" id="strip"></div>
  <div class="pl" id="pl"></div><div class="tot" id="tot"></div><div id="list"></div>
@@ -117,12 +118,21 @@ function drawNav(){const nav=$('nav'),W=nav.offsetWidth||360,H=84,top=24,i=tabs.
  const step=n=>{const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);navCx=from+(to-from)*e;paint(navCx);if(p<1)navAnim=requestAnimationFrame(step)};
  navAnim=requestAnimationFrame(step)}
 
-const DASH_V='v28';
+const DASH_V='v29';
 function dutyInfo(now){
  const d=new Date(now),h=d.getHours(),day=h>=8&&h<20;
  const st=new Date(d);st.setMinutes(0,0,0);
  if(day)st.setHours(8);else{st.setHours(20);if(h<20)st.setDate(st.getDate()-1)}
  return {name:day?'داه':'أحمد',ini:day?'د':'أ',start:st.getTime(),end:st.getTime()+12*3600e3,from:day?'8:00 ص':'8:00 م',to:day?'8:00 م':'8:00 ص'}}
+
+const WATCH=[['أحمد','38038908'],['داه','33090354']];let delReq=[];
+function watchWho(t){const d=((t.sender||'')+' '+(t.phone||'')+' '+(t.raw||'')).replace(/[^0-9]/g,'');for(const w of WATCH)if(d.includes(w[1]))return w[0];return null}
+function drawW(){const el=$('wbox');if(!el)return;let h='';
+ if(isAdmin())delReq.forEach(r=>{h+=`<div style="background:#fff4e0;border:1.5px solid #f0b84a;border-radius:18px;padding:14px 16px;margin:0 0 10px"><div style="font-weight:700;color:#8a5a00;font-size:14px">طلب مسح الأرشيف من تابلت Samsung</div><div style="font-size:12px;color:#8a5a00;margin:4px 0 10px">لن يُنفَّذ المسح قبل موافقتك</div><div style="display:flex;gap:8px"><button onclick="decDel('${r.id}','approved')" style="flex:1;padding:10px;border:0;border-radius:12px;background:#0f6e56;color:#fff;font-size:14px">موافقة</button><button onclick="decDel('${r.id}','rejected')" style="flex:1;padding:10px;border:0;border-radius:12px;background:#fde8e8;color:#a32d2d;font-size:14px">رفض</button></div></div>`});
+ const lim=Date.now()-7*864e5;
+ (allTx||[]).filter(t=>tms(t)>=lim&&watchWho(t)).slice(0,10).forEach(t=>{const o=isOut(t),d=new Date(tms(t));h+=`<div style="background:#fdecec;border:1.5px solid #e24b4a;border-radius:18px;padding:12px 16px;margin:0 0 10px"><div style="font-size:13px;font-weight:700;color:#a32d2d">تنبيه خاص · محفظة ${esc(watchWho(t))} · مقفل</div><div style="font-size:24px;font-weight:700;margin-top:4px">${o?'−':'+'} ${esc(t.amount)} MRU</div><div style="font-size:12px;color:#5f6b7a;margin-top:2px">${esc(t.bank||'')} · ${d.getDate()}/${d.getMonth()+1} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}${t.sender?' · '+esc(cleanNm(t.sender)||t.sender):''}</div><div style="font-size:11px;color:#a32d2d;margin-top:6px">لا يمكن شطبه أو حذفه · يبقى 7 أيام</div></div>`});
+ el.innerHTML=h}
+async function decDel(id,st){if(!isAdmin())return;if(!confirm(st==='approved'?'الموافقة على مسح الأرشيف المحلي في التابلت؟':'رفض الطلب؟'))return;try{await db.collection('delRequests').doc(id).update({status:st,decidedAt:firebase.firestore.FieldValue.serverTimestamp()})}catch(e){alert('تعذّر الحفظ')}}
 function drawDuty(){
  const el=$('duty');if(!el)return;
  const now=Date.now(),u=dutyInfo(now),ds=devState(),sv=dev&&dev.appVersion?(/^\d/.test(dev.appVersion)?'v'+dev.appVersion:dev.appVersion):'—';
@@ -405,7 +415,7 @@ function drawCal(){
  for(let i=0;i<lead;i++)h+='<span></span>';
  for(let d=1;d<=n;d++){const ms=new Date(y,m,d).getTime();h+=`<button class="${!allDates&&ms===dayStart?'sel':''} ${ms===today?'td':''} ${has.has(ms)?'hd':''}" onclick="pick(${ms})">${d}</button>`}
  $('cal').innerHTML=h+`</div><div class="row" style="margin-top:8px"><button onclick="allDates=true;closeCal();render()">كل التواريخ</button><button onclick="closeCal()">إغلاق</button></div>`}
-function render(){
+function render(){try{drawW()}catch(e){}
   drawDuty();
   const today=mid(Date.now());let end=today;if(!allDates&&dayStart<addD(today,-4))end=Math.min(today,addD(dayStart,2));
   let st='';for(let k=3;k>=0;k--){const d=addD(end,-k),on=!allDates&&d===dayStart;st+=`<button class="d ${on?'on':''}" style="font:inherit" onclick="pick(${d})"><small>${new Date(d).getDate()}</small><b>${d===today?'اليوم':DAYS[new Date(d).getDay()]}</b></button>`}
@@ -617,6 +627,7 @@ auth.onAuthStateChanged(async u=>{
   unsub.push(db.collection('receipts').orderBy('at','desc').limit(30).onSnapshot(s=>{$('rclist').innerHTML=s.docs.map(d=>{const r=d.data();return `<div class="it entered"><div class="amt" style="text-decoration:none;color:inherit">${esc(r.amounts&&r.amounts[0])} MRU</div><div class="sub" style="direction:rtl">${fmt(r.at)} · ${esc(r.byName)} · ${esc(r.mode)}</div></div>`}).join('')}));
   unsub.push(db.collection('settings').doc('main').onSnapshot(d=>{capital=d.exists&&d.data().capital!=null?Number(d.data().capital):null;drawHov()},()=>{}));
   unsub.push(db.collection('handovers').orderBy('at','desc').limit(60).onSnapshot(sn=>{handovers=sn.docs.map(d=>{const x=d.data(),bm=(x.balances||{}),o={};for(const k in bm)o[k]=bm[k];return {...x,balances:o,id:d.id}});drawHov();drawWM()},()=>{}));
+  unsub.push(db.collection('delRequests').where('status','==','pending').onSnapshot(sn=>{delReq=sn.docs.map(d=>({id:d.id,...d.data()}));drawW()},()=>{}));
   unsub.push(db.collection('devices').doc('samsung-tab').onSnapshot(d=>{dev=d.data()||null;updateDev()}));
 });
 async function sha(buf){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(b=>b.toString(16).padStart(2,'0')).join('')}
