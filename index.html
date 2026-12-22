@@ -59,6 +59,22 @@ nav .on svg{color:#fff;stroke:#fff}
 </style>
 </head>
 <body>
+<div id="mh" style="display:none;position:fixed;inset:0;background:rgba(20,28,50,.45);z-index:90;overflow:auto;-webkit-overflow-scrolling:touch"><div style="max-width:480px;margin:18px auto;background:#fff;border-radius:28px;padding:18px" dir="rtl">
+<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:17px;font-weight:600;color:#1e2a44">إضافة تسليم يدوي</div><span style="font-size:11px;background:#fff4d6;color:#8a6d00;padding:4px 10px;border-radius:12px">للمالك فقط</span></div>
+<div style="font-size:12px;color:#7a86a3;margin:14px 2px 6px">العامل</div>
+<div style="display:flex;gap:8px"><button id="mhw0" onclick="mhW('داه')" style="flex:1;border:1.5px solid #e1e7f2;background:#f6f8fc;border-radius:14px;padding:11px;font:inherit;font-size:15px">داه</button><button id="mhw1" onclick="mhW('أحمد')" style="flex:1;border:1.5px solid #e1e7f2;background:#f6f8fc;border-radius:14px;padding:11px;font:inherit;font-size:15px">أحمد</button></div>
+<div style="font-size:12px;color:#7a86a3;margin:12px 2px 6px">وقت التسليم</div>
+<input id="mhat" type="datetime-local" style="width:100%;box-sizing:border-box;border:1.5px solid #e1e7f2;background:#f6f8fc;border-radius:14px;padding:11px;font:inherit;font-size:15px">
+<div style="font-size:12px;color:#7a86a3;margin:12px 2px 6px">أرصدة التطبيقات الستة</div>
+<div id="mhgrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
+<div style="font-size:12px;color:#7a86a3;margin:12px 2px 6px">النقد</div>
+<input id="mh_cash" inputmode="decimal" dir="ltr" oninput="mhSum()" style="width:100%;box-sizing:border-box;border:1.5px solid #e1e7f2;background:#f6f8fc;border-radius:14px;padding:11px;font:inherit;font-size:17px">
+<div style="background:#eef3ff;border-radius:14px;padding:11px 13px;display:flex;justify-content:space-between;margin-top:12px"><span style="font-size:13px;color:#5a6fa8">المجموع</span><span id="mhsum" style="font-size:18px;font-weight:600;color:#1e2a44" dir="ltr">0.00 MRU</span></div>
+<div style="font-size:12px;color:#7a86a3;margin:12px 2px 6px">ملاحظة (اختيارية)</div>
+<input id="mhnote" placeholder="أرسلها داه على واتساب" style="width:100%;box-sizing:border-box;border:1.5px solid #e1e7f2;background:#f6f8fc;border-radius:14px;padding:11px;font:inherit;font-size:14px">
+<div id="mherr" style="color:#a32d2d;font-size:13px;margin-top:10px;min-height:18px"></div>
+<div style="display:flex;gap:8px;margin-top:6px"><button onclick="mhSave()" id="mhsv" style="flex:2;border:0;background:#1e2a44;color:#fff;border-radius:16px;padding:14px;font:inherit;font-size:15px;font-weight:600">حفظ التسليم</button><button onclick="mhClose()" style="flex:1;border:0;background:#eef1f6;color:#44506b;border-radius:16px;padding:14px;font:inherit;font-size:15px">إلغاء</button></div>
+</div></div>
 <div class="toast" id="toast">تم النسخ</div>
 <div class="ov" id="sov" onclick="if(event.target===this)closeSearch()"><div class="cal" id="sbox" style="width:min(380px,94vw);max-height:88vh;overflow:auto"></div></div>
 <div class="ov" id="ov" onclick="if(event.target===this)closeCal()"><div class="cal" id="cal"></div></div>
@@ -80,7 +96,7 @@ nav .on svg{color:#fff;stroke:#fff}
  <div id="scanres"></div><h4>آخر الإيصالات</h4><div id="rclist"></div>
 </section>
 <section class="tab" id="t-bl"><div class="box" id="blbox"><div style="display:flex;justify-content:space-between;align-items:center"><b>القائمة السوداء</b><span id="blcount" style="font-size:12px;background:#fcebeb;color:#791f1f;padding:3px 10px;border-radius:20px">0 أرقام</span></div><div class="sub" style="direction:rtl;text-align:right;margin:4px 0 8px">أرقام المحتالين. تظهر على أي حوالة منها تحذير أحمر. لا يمنع الشحن.</div><input class="q" id="blp" type="tel" inputmode="numeric" placeholder="اكتب رقم الهاتف فقط" dir="ltr" style="margin-bottom:8px"><div class="sub" style="direction:rtl;text-align:right;margin-bottom:8px">يتعرف التطبيق على الاسم والمحفظة من حوالات هذا الرقم.</div><button class="big" style="margin:0 0 8px" onclick="blAdd()">إضافة</button></div><div id="bllist"></div></section>
-<section class="tab" id="t-rp"><div id="rpseg" style="display:flex;gap:4px;background:#fff;border-radius:14px;padding:4px;margin-bottom:10px"><button id="sg-rp" onclick="rpSeg('rp')">التقارير</button><button id="sg-mt" onclick="rpSeg('mt')">المطابقة</button><button id="sg-sr" onclick="rpSeg('sr')">بحث</button><button id="sg-cu" onclick="rpSeg('cu')">زبائن</button></div><div id="rp-main"><div class="box" id="capbox"></div><div id="sal"></div><div id="hov"></div><div id="rep" style="display:none"></div></div><div id="rp-mt" style="display:none"><div class="box" id="wmbox"></div></div><div id="rp-sr" style="display:none"></div><div id="rp-cu" style="display:none"></div></section>
+<section class="tab" id="t-rp"><div id="rpseg" style="display:flex;gap:4px;background:#fff;border-radius:14px;padding:4px;margin-bottom:10px"><button id="sg-rp" onclick="rpSeg('rp')">التقارير</button><button id="sg-mt" onclick="rpSeg('mt')">المطابقة</button><button id="sg-sr" onclick="rpSeg('sr')">بحث</button><button id="sg-cu" onclick="rpSeg('cu')">زبائن</button></div><div id="rp-main"><div class="box" id="capbox"></div><div id="sal"></div><div id="mhbtn" style="display:none;margin:10px 0 0"><button onclick="mhOpen()" style="width:100%;border:0;background:#fff;color:#2f6fe4;border-radius:18px;padding:13px;font:inherit;font-size:15px;font-weight:600;box-shadow:0 4px 14px rgba(60,72,140,.10)">＋ إضافة تسليم يدوي</button></div><div id="hov"></div><div id="rep" style="display:none"></div></div><div id="rp-mt" style="display:none"><div class="box" id="wmbox"></div></div><div id="rp-sr" style="display:none"></div><div id="rp-cu" style="display:none"></div></section>
 <section class="tab" id="t-st"><div class="box" id="me"></div><div class="box" id="devbox"></div><div class="box" id="bkbox"></div><div class="box" id="wipebox" style="display:none"><b>مسح بيانات التجربة</b><div class="sub" style="direction:rtl;text-align:right;margin:4px 0 10px">يمسح التسليمات والإشعارات والصفحة الرئيسية والسجل. لا رجعة فيه. لا يمسح رأس المال ولا الحسابات.</div><button class="big" style="background:#fbe3e3;color:#a32d2d;margin:0" onclick="wipeAll()">مسح البيانات</button></div><button class="big" style="background:var(--r)" onclick="auth.signOut()">تسجيل الخروج</button></section>
 </main>
 <nav id="nav"></nav>
@@ -118,7 +134,7 @@ function drawNav(){const nav=$('nav'),W=nav.offsetWidth||360,H=84,top=24,i=tabs.
  const step=n=>{const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);navCx=from+(to-from)*e;paint(navCx);if(p<1)navAnim=requestAnimationFrame(step)};
  navAnim=requestAnimationFrame(step)}
 
-const DASH_V='v32';
+const DASH_V='v33';
 function dutyInfo(now){
  const d=new Date(now),h=d.getHours(),day=h>=8&&h<20;
  const st=new Date(d);st.setMinutes(0,0,0);
@@ -489,6 +505,31 @@ const isAdmin=()=>me&&me.role==='admin';
 async function saveCap(){const v=parseFloat(String($('cap').value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٬,،\s]/g,'').replace('٫','.'));if(!(v>0)){toast('اكتب رأس المال');return}
  if(!confirm('تأكيد رأس المال: '+nfm(v)+' MRU؟ سيُحسب عليه كل التسليمات.'))return;
  try{await db.collection('settings').doc('main').set({capital:v});capEdit=false;toast('تم الحفظ')}catch(e){toast('تعذر الحفظ')}}
+
+let mhWho='';
+const MH_NM={bankily:'بنكيلي',sedad:'سداد',masrivi:'مصرفي',bimbank:'Bimbank',mobcash:'MobCash',teamcash:'TeamCash'};
+function mhNum(id){const v=($(id).value||'').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[,\s]/g,'');return /^\d+(\.\d{1,2})?$/.test(v)?Number(v):null}
+function mhW(w){mhWho=w;['داه','أحمد'].forEach((n,i)=>{const b=$('mhw'+i),on=n===w;b.style.background=on?'#dcebff':'#f6f8fc';b.style.borderColor=on?'#2f6fe4':'#e1e7f2';b.style.color=on?'#185fa5':'#1e2a44'})}
+function mhSum(){let t=0;Object.keys(APPN).forEach(k=>{const v=mhNum('mh_'+k);if(v!=null)t+=v});const c=mhNum('mh_cash');if(c!=null)t+=c;$('mhsum').textContent=nfm(t)+' MRU'}
+function mhOpen(){if(!isAdmin())return;$('mhgrid').innerHTML=Object.keys(APPN).map(k=>`<div style="background:#f6f8fc;border-radius:14px;padding:8px 10px"><div style="font-size:12px;color:#7a86a3">${MH_NM[k]}</div><input id="mh_${k}" inputmode="decimal" dir="ltr" oninput="mhSum()" style="width:100%;box-sizing:border-box;border:0;background:transparent;font:inherit;font-size:17px;font-weight:600;padding:2px 0;outline:0"></div>`).join('');$('mh_cash').value='';$('mhnote').value='';$('mherr').textContent='';mhW('');const d=new Date(),z=n=>String(n).padStart(2,'0');$('mhat').value=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes());mhSum();$('mh').style.display='block'}
+function mhClose(){$('mh').style.display='none'}
+async function mhSave(){if(!isAdmin())return;const er=$('mherr');er.textContent='';
+ if(!mhWho){er.textContent='اختر العامل';return}
+ const at=new Date($('mhat').value);if(isNaN(at)||at.getTime()>Date.now()+300000){er.textContent='وقت التسليم غير صالح';return}
+ const bal={};for(const k of Object.keys(APPN)){const v=mhNum('mh_'+k);if(v==null){er.textContent='اكتب رصيد '+MH_NM[k]+' (اكتب 0 إن كان صفراً)';return}bal[k]=v}
+ const cash=mhNum('mh_cash');if(cash==null){er.textContent='اكتب النقد (اكتب 0 إن كان صفراً)';return}
+ const tot=Object.values(bal).reduce((x,y)=>x+y,0)+cash;
+ if(!confirm('حفظ تسليم '+mhWho+' بمجموع '+nfm(tot)+' MRU؟ سيبقى بانتظار اعتمادك.'))return;
+ const z=n=>String(n).padStart(2,'0'),sd=new Date(at);if(sd.getHours()<14)sd.setDate(sd.getDate()-1);
+ const shift=sd.getFullYear()+'-'+z(sd.getMonth()+1)+'-'+z(sd.getDate())+(mhWho==='داه'?' صباحية 8-20':' مسائية 20-8');
+ const TS=firebase.firestore.FieldValue.serverTimestamp(),note=($('mhnote').value||'').trim().slice(0,200);
+ $('mhsv').textContent='جارٍ الحفظ…';
+ try{const b=db.batch();
+  b.set(db.collection('handovers').doc(),{worker:mhWho,shift,by:me.uid,source:'owner-manual',note,cash,balances:bal,at:firebase.firestore.Timestamp.fromDate(at),enteredAt:TS});
+  b.set(db.collection('logs').doc(),{action:'handover_manual',byName:'المالك',worker:mhWho,amount:String(Math.round(tot*100)/100),mode:'owner',at:TS,by:me.uid});
+  await b.commit();mhClose();toast('حُفظ التسليم · بانتظار اعتمادك')}
+ catch(e){er.textContent='تعذّر الحفظ: تأكد من نشر قواعد Firebase الجديدة'}
+ $('mhsv').textContent='حفظ التسليم'}
 function editCap(){if(!isAdmin())return;if(!confirm('تغيير رأس المال يغيّر حساب كل العمليات. متابعة؟'))return;capEdit=true;drawCap()}
 const totOf=h=>Object.values(h.balances||{}).reduce((x,y)=>x+Number(y||0),0)+Number(h.cash||0);
 const okH=h=>h.approved===true;
@@ -531,6 +572,7 @@ function drawHov(){
  drawSal();
  if(!($('cap')&&document.activeElement===$('cap')))drawCap();
  const COL={bankily:'#e8b923',sedad:'#2f6fe4',masrivi:'#1D9E75',bimbank:'#8a5cd6',mobcash:'#e2552d',teamcash:'#1aa0c8'};
+ {const mb=$('mhbtn');if(mb)mb.style.display=isAdmin()?'block':'none'}
  $('hov').innerHTML=handovers.map(h=>{const b=h.balances||{},sum=Object.values(b).reduce((x,y)=>x+Number(y||0),0),cash=Number(h.cash||0);
   const diff=diffOf(h),have=diff!=null;
   const pill=(t,bg,c)=>`<span style="font-size:13px;padding:5px 12px;border-radius:14px;background:${bg};color:${c};white-space:nowrap">${t}</span>`;
@@ -549,7 +591,7 @@ function drawHov(){
   const minis=Object.keys(APPN).map(k=>mini(k,b[k])).join('')+mini('cash',cash);
   const act=(isAdmin()&&h.id)?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${!okd&&R?`<button onclick="approveH('${h.id}')" style="border:0;background:#2f6fe4;color:#fff;border-radius:999px;padding:9px 18px;font:inherit;font-size:14px;font-weight:600">اعتماد التسليم</button>`:''}${WA_NUM[nm]?`<button onclick="waH('${h.id}')" style="border:0;background:#25d366;color:#fff;border-radius:999px;padding:9px 18px;font:inherit;font-size:14px;font-weight:600">واتساب ${esc(nm)}</button>`:''}<button onclick="shareH('${h.id}')" style="border:0;background:#e7f6ec;color:#1f7a55;border-radius:999px;padding:9px 16px;font:inherit;font-size:14px;font-weight:600">مشاركة</button><button onclick="delHandover('${h.id}')" style="border:1px solid #f0c3bd;background:#fdf2f0;color:#c0392b;border-radius:999px;padding:8px 14px;font:inherit;font-size:12px">حذف هذا التسليم</button></div>`:'';
   return `<div style="background:linear-gradient(160deg,#e8f0ff 0%,#f3ecff 55%,#ffeef3 100%);border-radius:30px;padding:12px;margin-top:12px"><div style="background:rgba(255,255,255,.85);border-radius:26px;padding:16px;box-shadow:0 8px 28px rgba(60,72,140,.10)">`+
-  `<div style="display:flex;align-items:center;gap:10px"><div style="width:42px;height:42px;border-radius:16px;background:${ah?'#dbe7fb':'#ffe9c7'};color:${ah?'#185FA5':'#854f0b'};display:flex;align-items:center;justify-content:center;font-weight:600;font-size:17px;flex:none">${esc(nm.charAt(0))}</div><div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:600;color:#1e2a44">تسليم ${esc(nm)}</div><div style="font-size:11px;color:#7a86a3">${fmt(h.at)} · ${esc(h.shift||'')}</div></div>${d}</div>`+
+  `<div style="display:flex;align-items:center;gap:10px"><div style="width:42px;height:42px;border-radius:16px;background:${ah?'#dbe7fb':'#ffe9c7'};color:${ah?'#185FA5':'#854f0b'};display:flex;align-items:center;justify-content:center;font-weight:600;font-size:17px;flex:none">${esc(nm.charAt(0))}</div><div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:600;color:#1e2a44">تسليم ${esc(nm)}</div><div style="font-size:11px;color:#7a86a3">${fmt(h.at)} · ${esc(h.shift||'')}${h.source==='owner-manual'?' · <span style="background:#fff4d6;color:#8a6d00;padding:1px 8px;border-radius:10px">أدخله المالك</span>':''}</div></div>${d}</div>`+
   `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">${tl('رأس المال قبله',R?nfm(R.prev):'—','#eef3ff','#5a6fa8')}${tl('مجموع ما أرسله',nfm(sent),'#f1eeff','#6a5cc2')}</div>`+
   `<div style="margin-top:10px;border-radius:22px;padding:16px;background:${heroBg};text-align:center"><div style="font-size:12px;color:${hc}">الفارق بعد الرسوم</div><div style="font-size:${adj==null?16:38}px;font-weight:600;color:${hc};line-height:1.25" dir="ltr">${adjTxt}</div><div style="font-size:12px;color:${hc}">${sub}</div></div>`+
   (R?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><div style="background:#f6f8fc;border-radius:16px;padding:10px 12px"><div style="font-size:11px;color:#7a86a3">النقص الظاهر</div><div style="font-weight:600;margin-top:2px;color:${R.d<-0.005?'#a32d2d':'#1e2a44'}" dir="ltr">${R.d<-0.005?'−'+nfm(-R.d):(R.d>0.005?'+'+nfm(R.d):'0.00')}</div></div><div style="background:#e9f7ef;border-radius:16px;padding:10px 12px"><div style="font-size:11px;color:#0f6e56">رسوم ورديته · ${hf.n} سحباً</div><div style="font-weight:600;margin-top:2px;color:#0f6e56" dir="ltr">+${nfm(hf.fees)}</div></div></div>`+(hf.unk?`<div style="background:#fdf3d8;color:#8a6d00;border-radius:10px;padding:6px 10px;font-size:12px;margin-top:6px">${hf.unk} سحب رسومه غير معروفة بعد، لم يدخل في الحساب</div>`:''):'')+
@@ -638,7 +680,7 @@ async function delHandover(id){
   b.delete(db.collection('handovers').doc(id));await b.commit();toast('تم حذف التسليم'+(n?' و'+n+' بصمة':''))}
  catch(e){toast('تعذر الحذف: '+(e.code||e.message))}}
 let logs=[];
-const LGA={enter:['تم الشحن','#e3f4ec','#0f6e56'],unenter:['تراجع عن الشحن','#fff1d6','#8a5a00'],dismiss:['مسح إشعار حوالة','#fff1d6','#8a5a00'],watch_close:['أغلق تنبيهاً خاصاً','#fdecec','#a32d2d'],wipe_request:['طلب مسح الأرشيف','#fff1d6','#8a5a00'],wipe_approved:['وافق على مسح الأرشيف','#fdecec','#a32d2d'],outage:['انقطع الاتصال','#fdecec','#a32d2d'],wipe_rejected:['رفض مسح الأرشيف','#e3f4ec','#0f6e56']};
+const LGA={enter:['تم الشحن','#e3f4ec','#0f6e56'],unenter:['تراجع عن الشحن','#fff1d6','#8a5a00'],dismiss:['مسح إشعار حوالة','#fff1d6','#8a5a00'],watch_close:['أغلق تنبيهاً خاصاً','#fdecec','#a32d2d'],wipe_request:['طلب مسح الأرشيف','#fff1d6','#8a5a00'],wipe_approved:['وافق على مسح الأرشيف','#fdecec','#a32d2d'],outage:['انقطع الاتصال','#fdecec','#a32d2d'],wipe_rejected:['رفض مسح الأرشيف','#e3f4ec','#0f6e56'],handover_manual:['أدخل تسليماً يدوياً','#fff1d6','#8a5a00']};
 function drawLogs(){const el=$('logs');if(!el)return;if(!isAdmin()){el.innerHTML='';return}
  el.innerHTML='<div style="font-weight:700;margin:6px 0">سجل الإجراءات</div>'+logs.map(l=>{const a=LGA[l.action]||[l.action||'',"#eef1f6","#5f6b7a"];return `<div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #eee;direction:rtl"><div style="width:34px;height:34px;border-radius:12px;background:${a[1]};flex:none"></div><div style="flex:1"><div style="font-size:13px;font-weight:700;color:${a[2]}">${esc(l.byName||'')} · ${esc(a[0])}</div><div style="font-size:12px;color:#5f6b7a">${l.action==='outage'&&l.from&&l.to?fmt(l.from)+' ← '+fmt(l.to)+' · '+Math.round((l.to.toMillis()-l.from.toMillis())/6e4)+' د':''}${l.amount?esc(l.amount)+' MRU':''}${l.mode&&l.action==='dismiss'?' · '+esc(l.mode):''}</div></div><div style="font-size:12px;color:#5f6b7a">${fmt(l.at)}</div></div>`}).join('')}
 async function doLogin(){try{await auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value)}catch(e){$('lerr').style.display='block';$('lerr').textContent='فشل الدخول'}}
