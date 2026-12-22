@@ -117,7 +117,7 @@ function drawNav(){const nav=$('nav'),W=nav.offsetWidth||360,H=84,top=24,i=tabs.
  const step=n=>{const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);navCx=from+(to-from)*e;paint(navCx);if(p<1)navAnim=requestAnimationFrame(step)};
  navAnim=requestAnimationFrame(step)}
 
-const DASH_V='v26';
+const DASH_V='v27';
 function dutyInfo(now){
  const d=new Date(now),h=d.getHours(),day=h>=8&&h<20;
  const st=new Date(d);st.setMinutes(0,0,0);
@@ -486,7 +486,7 @@ function drawHov(){
   `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">${tl('رأس المال قبله',R?nfm(R.prev):'—','#eef3ff','#5a6fa8')}${tl('مجموع ما أرسله',nfm(sent),'#f1eeff','#6a5cc2')}</div>`+
   `<div style="margin-top:10px;border-radius:22px;padding:16px;background:${heroBg};text-align:center"><div style="font-size:12px;color:${hc}">الفارق بعد الرسوم</div><div style="font-size:${adj==null?16:38}px;font-weight:600;color:${hc};line-height:1.25" dir="ltr">${adjTxt}</div><div style="font-size:12px;color:${hc}">${sub}</div></div>`+
   (R?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><div style="background:#f6f8fc;border-radius:16px;padding:10px 12px"><div style="font-size:11px;color:#7a86a3">النقص الظاهر</div><div style="font-weight:600;margin-top:2px;color:${R.d<-0.005?'#a32d2d':'#1e2a44'}" dir="ltr">${R.d<-0.005?'−'+nfm(-R.d):(R.d>0.005?'+'+nfm(R.d):'0.00')}</div></div><div style="background:#e9f7ef;border-radius:16px;padding:10px 12px"><div style="font-size:11px;color:#0f6e56">رسوم ورديته · ${hf.n} سحباً</div><div style="font-weight:600;margin-top:2px;color:#0f6e56" dir="ltr">+${nfm(hf.fees)}</div></div></div>`+(hf.unk?`<div style="background:#fdf3d8;color:#8a6d00;border-radius:10px;padding:6px 10px;font-size:12px;margin-top:6px">${hf.unk} سحب رسومه غير معروفة بعد، لم يدخل في الحساب</div>`:''):'')+
-  `<div style="font-size:12px;color:#7a86a3;margin:14px 4px 6px">حساباته</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${minis}</div>${act}</div></div>`}).join('')||'<div class="box" style="text-align:center;color:var(--mu)">لا توجد عمليات تسليم بعد</div>'}
+  hCmp(h)+`<div style="font-size:12px;color:#7a86a3;margin:14px 4px 6px">حساباته</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${minis}</div>${act}</div></div>`}).join('')||'<div class="box" style="text-align:center;color:var(--mu)">لا توجد عمليات تسليم بعد</div>'}
 function hovCmp(h,sum,cash){const prev=prevOf(h);if(prev==null)return'';
  const sent=sum+cash,d=sent-prev;const r=(l,v,b)=>`<div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0;color:#1a1d24"><span>${l}</span><span dir="ltr" style="${b?'font-weight:700':''}">${v}</span></div>`;
  const col=Math.abs(d)<0.005?'#0F6E56':d<0?'#a32d2d':'#8a6d00';
@@ -531,6 +531,34 @@ function waH(id){const h=handovers.find(x=>x.id===id);if(!h)return;const num=WA_
  let copied=false;
  try{navigator.clipboard.write([new ClipboardItem({'image/png':bl})]).then(()=>{toast('نُسخت الصورة، الصقها في المحادثة وأرسلها');location.href=url},()=>{toast('تعذر نسخ الصورة، استخدم زر إرسال للعامل');location.href=url});copied=true}catch(e){}
  if(!copied){toast('تعذر نسخ الصورة، استخدم زر إرسال للعامل');location.href=url}}
+const CMP_TOL=500,CMPK={bankily:'Bankily',sedad:'Sedad',masrivi:'Masrivi',bimbank:'Bimbank'};
+function hCmp(h){
+ const sg=v=>(v>0?'+':v<0?'−':'')+nfm(Math.abs(v));
+ const wrap=(badge,inner)=>`<div style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div style="font-size:15px;font-weight:600">مقارنة الأرصدة بالحوالات</div>${badge}</div>${inner}</div>`;
+ const note=t=>wrap('',`<div style="background:#f6f8fc;color:#7a86a3;border-radius:12px;padding:8px 12px;font-size:12px">${t}</div>`);
+ const p=prevHandover(h),end=h.at&&h.at.toDate?h.at.toDate().getTime():null;
+ if(!p||!p.at||!p.at.toDate||end==null)return note('لا يوجد تسليم معتمد سابق للمقارنة');
+ const st=p.at.toDate().getTime();
+ const oldest=allTx.reduce((m,t)=>{const x=tms(t);return x&&x<m?x:m},Infinity);
+ if(!allTx.length||st<oldest)return note('الحوالات المحمّلة لا تغطي كل ما بين التسليمين، تعذّرت المقارنة');
+ const pb=p.balances||{},b=h.balances||{},exp={},bk=Object.keys(CMPK);let unk=0,charged=0;
+ bk.forEach(k=>exp[k]=0);
+ allTx.forEach(t=>{const a=Number(t.amount||0),k=bk.find(x=>CMPK[x]===t.bank),ms=tms(t);
+  if(ms&&ms>st&&ms<=end&&k){
+   if(isOut(t)){exp[k]-=a;if(!isRetOut(t)){const f=wFee(t.bank,a);if(f)exp[k]-=f.total;else unk++}}
+   else exp[k]+=a}
+  if(!isOut(t)&&isE(t)&&!isRetIn(t)){const em=t.enteredAt&&t.enteredAt.toMillis?t.enteredAt.toMillis():0;if(em>st&&em<=end)charged+=a}});
+ let warns=0,rows='',cards='';
+ bk.forEach(k=>{const nm={bankily:'بنكيلي',sedad:'سداد',masrivi:'مصرفي',bimbank:'Bimbank'}[k],ic={bankily:['ب','#dcebff','#185fa5'],sedad:['س','#d9f3e8','#0f6e56'],masrivi:['م','#e8e4ff','#534ab7'],bimbank:['B','#ffe1ec','#993556']}[k];
+  const chip=`<span style="width:22px;height:22px;border-radius:8px;background:${ic[1]};color:${ic[2]};display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px;flex:none">${ic[0]}</span>`;
+  if(pb[k]==null||b[k]==null){rows+=`<div style="background:#f6f8fc;border-radius:16px;padding:10px 12px"><div style="display:flex;align-items:center;gap:6px">${chip}<span>${nm}</span></div><div style="color:#7a86a3;margin-top:4px">لا رصيد للمقارنة</div></div>`;return}
+  const act=Number(b[k])-Number(pb[k]),d=act-exp[k];
+  if(Math.abs(d)>CMP_TOL){warns++;cards+=`<div style="background:#fff8e6;border:0.5px solid #f3d9a4;border-radius:18px;padding:12px;margin-bottom:8px"><div style="display:flex;align-items:center;gap:8px">${chip}<span style="font-weight:600;flex:1">${nm}</span><span style="color:#8a6d00;font-weight:600" dir="ltr">${sg(d)} ${d>0?'زيادة غير مسجلة':'نقص غير مسجل'}</span></div><div style="display:flex;gap:8px;margin-top:10px"><div style="flex:1;background:#fff;border-radius:12px;padding:8px 10px"><div style="font-size:11px;color:#7a86a3">كان متوقعاً</div><div style="font-weight:600" dir="ltr">${sg(exp[k])}</div></div><div style="flex:1;background:#fff;border-radius:12px;padding:8px 10px"><div style="font-size:11px;color:#7a86a3">تغيّر فعلاً</div><div style="font-weight:600" dir="ltr">${sg(act)}</div></div></div><div style="font-size:12px;color:#8a6d00;margin-top:8px">${d>0?'دخل مال أكثر مما سجّله التطبيق. راجع اتصال التابلت في هذه الوردية.':'نقص رصيد أكثر مما سُجّل من سحوبات. راجع الوردية.'}</div></div>`}
+  else rows+=`<div style="background:#e9f7ef;border-radius:16px;padding:10px 12px"><div style="display:flex;align-items:center;gap:6px">${chip}<span>${nm}</span></div><div style="color:#0f6e56;font-weight:600;margin-top:4px">مطابق ✓${Math.abs(d)>0.005?` <span style="font-size:11px;font-weight:400" dir="ltr">(فرق ${nfm(Math.abs(d))})</span>`:''}</div></div>`});
+ const ap=(pb.mobcash!=null&&pb.teamcash!=null&&b.mobcash!=null&&b.teamcash!=null)?(Number(b.mobcash)+Number(b.teamcash))-(Number(pb.mobcash)+Number(pb.teamcash)):null;
+ rows+=`<div style="background:#f6f8fc;border-radius:16px;padding:10px 12px"><div style="display:flex;align-items:center;gap:6px"><span style="width:22px;height:22px;border-radius:8px;background:#ffeccf;color:#854f0b;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px;flex:none">M</span><span>MobCash + TeamCash</span></div><div style="color:#7a86a3;margin-top:4px;font-size:12px">${ap==null?'لا رصيد للمقارنة':`تغيّر المجموع <b dir="ltr">${sg(ap)}</b> · المشحون <b dir="ltr">${nfm(charged)}</b>`}</div></div>`;
+ const badge=warns?`<span style="background:#fff3d6;color:#8a6d00;border-radius:999px;padding:4px 12px;font-size:11px">تحذير ${warns}</span>`:`<span style="background:#dff4ea;color:#0F6E56;border-radius:999px;padding:4px 12px;font-size:11px">كل شيء مطابق</span>`;
+ return wrap(badge,`<div style="font-size:11px;color:#7a86a3;margin-bottom:8px">تغيّر كل رصيد منذ التسليم السابق، مقابل ما سُجّل من حوالات</div>${cards}<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${rows}</div>${unk?`<div style="background:#fdf3d8;color:#8a6d00;border-radius:10px;padding:6px 10px;font-size:12px;margin-top:8px">${unk} سحب رسومه غير معروفة، فقد يظهر فرق صغير بسببه</div>`:''}<div style="font-size:11px;color:#7a86a3;margin-top:8px">تحذير فقط: لا يغيّر أي رقم ولا يخصم من الراتب. الفرق حتى ${CMP_TOL} لا يُعدّ تحذيراً. MobCash وTeamCash للاطلاع فقط.</div>`)}
 function shareH(id){const h=handovers.find(x=>x.id===id);if(!h)return;const nm=h.worker||'',cv=hCanvas(h);
  cv.toBlob(async bl=>{const f=new File([bl],'elyaze-handover.png',{type:'image/png'});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:'كشف تسليم '+nm});return}}catch(e){if(e&&e.name==='AbortError')return}
