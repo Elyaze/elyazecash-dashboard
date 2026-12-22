@@ -61,11 +61,10 @@ nav .on svg{color:#fff;stroke:#fff}
 <body>
 <div id="mh" style="display:none;position:fixed;inset:0;background:rgba(20,28,50,.45);z-index:90;overflow:auto;-webkit-overflow-scrolling:touch"><div style="max-width:480px;margin:18px auto;background:#fff;border-radius:28px;padding:18px" dir="rtl">
 <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:17px;font-weight:600;color:#1e2a44">إضافة تسليم يدوي</div><span style="font-size:11px;background:#fff4d6;color:#8a6d00;padding:4px 10px;border-radius:12px">للمالك فقط</span></div>
-<div style="font-size:12px;color:#7a86a3;margin:14px 2px 6px">العامل</div>
-<div style="display:flex;gap:8px"><button id="mhw0" onclick="mhW('داه')" style="flex:1;border:1.5px solid #e1e7f2;background:#f6f8fc;border-radius:14px;padding:11px;font:inherit;font-size:15px">داه</button><button id="mhw1" onclick="mhW('أحمد')" style="flex:1;border:1.5px solid #e1e7f2;background:#f6f8fc;border-radius:14px;padding:11px;font:inherit;font-size:15px">أحمد</button></div>
+<div id="mhwho" style="margin:14px 2px 0;background:#eef3ff;border-radius:14px;padding:11px 13px;font-size:14px;color:#185fa5;font-weight:600"></div>
 <div style="font-size:12px;color:#7a86a3;margin:12px 2px 6px">وقت التسليم</div>
 <input id="mhat" type="datetime-local" style="width:100%;box-sizing:border-box;border:1.5px solid #e1e7f2;background:#f6f8fc;border-radius:14px;padding:11px;font:inherit;font-size:15px">
-<div style="font-size:12px;color:#7a86a3;margin:12px 2px 6px">أرصدة التطبيقات الستة</div>
+<div style="font-size:12px;color:#7a86a3;margin:12px 2px 6px">أرصدة التطبيقات (أضف لقطة كل تطبيق)</div>
 <div id="mhgrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
 <div style="font-size:12px;color:#7a86a3;margin:12px 2px 6px">النقد</div>
 <input id="mh_cash" inputmode="decimal" dir="ltr" oninput="mhSum()" style="width:100%;box-sizing:border-box;border:1.5px solid #e1e7f2;background:#f6f8fc;border-radius:14px;padding:11px;font:inherit;font-size:17px">
@@ -96,7 +95,7 @@ nav .on svg{color:#fff;stroke:#fff}
  <div id="scanres"></div><h4>آخر الإيصالات</h4><div id="rclist"></div>
 </section>
 <section class="tab" id="t-bl"><div class="box" id="blbox"><div style="display:flex;justify-content:space-between;align-items:center"><b>القائمة السوداء</b><span id="blcount" style="font-size:12px;background:#fcebeb;color:#791f1f;padding:3px 10px;border-radius:20px">0 أرقام</span></div><div class="sub" style="direction:rtl;text-align:right;margin:4px 0 8px">أرقام المحتالين. تظهر على أي حوالة منها تحذير أحمر. لا يمنع الشحن.</div><input class="q" id="blp" type="tel" inputmode="numeric" placeholder="اكتب رقم الهاتف فقط" dir="ltr" style="margin-bottom:8px"><div class="sub" style="direction:rtl;text-align:right;margin-bottom:8px">يتعرف التطبيق على الاسم والمحفظة من حوالات هذا الرقم.</div><button class="big" style="margin:0 0 8px" onclick="blAdd()">إضافة</button></div><div id="bllist"></div></section>
-<section class="tab" id="t-rp"><div id="rpseg" style="display:flex;gap:4px;background:#fff;border-radius:14px;padding:4px;margin-bottom:10px"><button id="sg-rp" onclick="rpSeg('rp')">التقارير</button><button id="sg-mt" onclick="rpSeg('mt')">المطابقة</button><button id="sg-sr" onclick="rpSeg('sr')">بحث</button><button id="sg-cu" onclick="rpSeg('cu')">زبائن</button></div><div id="rp-main"><div class="box" id="capbox"></div><div id="sal"></div><div id="mhbtn" style="display:none;margin:10px 0 0"><button onclick="mhOpen()" style="width:100%;border:0;background:#fff;color:#2f6fe4;border-radius:18px;padding:13px;font:inherit;font-size:15px;font-weight:600;box-shadow:0 4px 14px rgba(60,72,140,.10)">＋ إضافة تسليم يدوي</button></div><div id="hov"></div><div id="rep" style="display:none"></div></div><div id="rp-mt" style="display:none"><div class="box" id="wmbox"></div></div><div id="rp-sr" style="display:none"></div><div id="rp-cu" style="display:none"></div></section>
+<section class="tab" id="t-rp"><div id="rpseg" style="display:flex;gap:4px;background:#fff;border-radius:14px;padding:4px;margin-bottom:10px"><button id="sg-rp" onclick="rpSeg('rp')">التقارير</button><button id="sg-mt" onclick="rpSeg('mt')">المطابقة</button><button id="sg-sr" onclick="rpSeg('sr')">بحث</button><button id="sg-cu" onclick="rpSeg('cu')">زبائن</button></div><div id="rp-main"><div class="box" id="capbox"></div><div id="sal"></div><div id="mhbtn" style="display:none"></div><div id="hov"></div><div id="rep" style="display:none"></div></div><div id="rp-mt" style="display:none"><div class="box" id="wmbox"></div></div><div id="rp-sr" style="display:none"></div><div id="rp-cu" style="display:none"></div></section>
 <section class="tab" id="t-st"><div class="box" id="me"></div><div class="box" id="devbox"></div><div class="box" id="bkbox"></div><div class="box" id="wipebox" style="display:none"><b>مسح بيانات التجربة</b><div class="sub" style="direction:rtl;text-align:right;margin:4px 0 10px">يمسح التسليمات والإشعارات والصفحة الرئيسية والسجل. لا رجعة فيه. لا يمسح رأس المال ولا الحسابات.</div><button class="big" style="background:#fbe3e3;color:#a32d2d;margin:0" onclick="wipeAll()">مسح البيانات</button></div><button class="big" style="background:var(--r)" onclick="auth.signOut()">تسجيل الخروج</button></section>
 </main>
 <nav id="nav"></nav>
@@ -134,7 +133,7 @@ function drawNav(){const nav=$('nav'),W=nav.offsetWidth||360,H=84,top=24,i=tabs.
  const step=n=>{const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);navCx=from+(to-from)*e;paint(navCx);if(p<1)navAnim=requestAnimationFrame(step)};
  navAnim=requestAnimationFrame(step)}
 
-const DASH_V='v33';
+const DASH_V='v34';
 function dutyInfo(now){
  const d=new Date(now),h=d.getHours(),day=h>=8&&h<20;
  const st=new Date(d);st.setMinutes(0,0,0);
@@ -481,7 +480,7 @@ function render(){try{drawW()}catch(e){}
   drawLogs();
 }
 
-let capital=null,handovers=[];
+let capital=null,handovers=[],hovLoaded=false;
 let bl={};
 const WL={Bankily:'بنكيلي',Sedad:'سداد',Masrivi:'مصرفي'};
 const blN=p=>{const d=String(p||'').replace(/\D/g,'');return d.length>8?d.slice(-8):d};
@@ -506,26 +505,48 @@ async function saveCap(){const v=parseFloat(String($('cap').value).replace(/[٠-
  if(!confirm('تأكيد رأس المال: '+nfm(v)+' MRU؟ سيُحسب عليه كل التسليمات.'))return;
  try{await db.collection('settings').doc('main').set({capital:v});capEdit=false;toast('تم الحفظ')}catch(e){toast('تعذر الحفظ')}}
 
-let mhWho='';
+let mhWho='',mhShift='',mhRes={};
 const MH_NM={bankily:'بنكيلي',sedad:'سداد',masrivi:'مصرفي',bimbank:'Bimbank',mobcash:'MobCash',teamcash:'TeamCash'};
+const MH_C={bankily:['#dcebff','#0C447C'],sedad:['#e3f6ec','#085041'],masrivi:['#f0e8ff','#3C3489'],bimbank:['#ffe8ee','#72243E'],mobcash:['#fff1d6','#854f0b'],teamcash:['#ffe3d6','#993c1d']};
+const mhZ=n=>String(n).padStart(2,'0'),mhYmd=d=>d.getFullYear()+'-'+mhZ(d.getMonth()+1)+'-'+mhZ(d.getDate());
+function mhMissing(){if(!isAdmin()||!hovLoaded)return[];const now=Date.now(),out=[];
+ for(let k=-2;k<=0;k++){const D=new Date();D.setHours(0,0,0,0);D.setDate(D.getDate()+k);
+  const dEnd=new Date(D);dEnd.setHours(20,0,0,0);const nEnd=new Date(D);nEnd.setDate(nEnd.getDate()+1);nEnd.setHours(8,0,0,0);
+  [['داه',dEnd,' صباحية 8-20'],['أحمد',nEnd,' مسائية 20-8']].forEach(([w,e,suf])=>{const end=e.getTime();if(end>now)return;const label=mhYmd(D)+suf;
+   const has=handovers.some(h=>h.worker===w&&(h.shift===label||(h.at&&h.at.toMillis&&h.at.toMillis()>=end-3*3600e3&&h.at.toMillis()<=end+6*3600e3)));
+   if(!has)out.push({w,end,label,day:D})})}
+ return out.sort((a,b)=>b.end-a.end).slice(0,2)}
+function mhBtnDraw(){const el=$('mhbtn');if(!el)return;const m=mhMissing();if(!m.length){el.style.display='none';el.innerHTML='';return}
+ window.__mhM=m;el.style.display='block';el.innerHTML=m.map((x,i)=>`<div style="background:#fff4d6;border-radius:22px;padding:14px;margin-top:10px"><div style="font-size:14px;color:#8a6d00;font-weight:600">لم يُرسل ${esc(x.w)} تسليم ورديته</div><div style="font-size:12px;color:#8a6d00;margin-top:2px">${esc(x.label)}</div><button onclick="mhOpen(${i})" style="margin-top:10px;width:100%;border:0;background:#fff;color:#2f6fe4;border-radius:16px;padding:12px;font:inherit;font-size:15px;font-weight:600">＋ إضافة تسليم ${esc(x.w)} يدوياً</button></div>`).join('')}
+setInterval(()=>{try{mhBtnDraw()}catch(e){}},60000);
 function mhNum(id){const v=($(id).value||'').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[,\s]/g,'');return /^\d+(\.\d{1,2})?$/.test(v)?Number(v):null}
-function mhW(w){mhWho=w;['داه','أحمد'].forEach((n,i)=>{const b=$('mhw'+i),on=n===w;b.style.background=on?'#dcebff':'#f6f8fc';b.style.borderColor=on?'#2f6fe4':'#e1e7f2';b.style.color=on?'#185fa5':'#1e2a44'})}
-function mhSum(){let t=0;Object.keys(APPN).forEach(k=>{const v=mhNum('mh_'+k);if(v!=null)t+=v});const c=mhNum('mh_cash');if(c!=null)t+=c;$('mhsum').textContent=nfm(t)+' MRU'}
-function mhOpen(){if(!isAdmin())return;$('mhgrid').innerHTML=Object.keys(APPN).map(k=>`<div style="background:#f6f8fc;border-radius:14px;padding:8px 10px"><div style="font-size:12px;color:#7a86a3">${MH_NM[k]}</div><input id="mh_${k}" inputmode="decimal" dir="ltr" oninput="mhSum()" style="width:100%;box-sizing:border-box;border:0;background:transparent;font:inherit;font-size:17px;font-weight:600;padding:2px 0;outline:0"></div>`).join('');$('mh_cash').value='';$('mhnote').value='';$('mherr').textContent='';mhW('');const d=new Date(),z=n=>String(n).padStart(2,'0');$('mhat').value=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes());mhSum();$('mh').style.display='block'}
+function mhSum(){let t=0;Object.keys(APPN).forEach(k=>{const r=mhRes[k];if(r&&r.v!=null)t+=r.v});const c=mhNum('mh_cash');if(c!=null)t+=c;$('mhsum').textContent=nfm(t)+' MRU'}
+function mhGrid(){$('mhgrid').innerHTML=Object.keys(APPN).map(k=>{const r=mhRes[k]||{},c=MH_C[k];let body;
+  const btn=(t)=>`<label style="display:inline-block;margin-top:6px;background:#fff;color:${c[1]};border-radius:12px;padding:6px 12px;font-size:13px">${t}<input type="file" accept="image/*" style="display:none" onchange="mhImg('${k}',this.files[0]);this.value=''"></label>`;
+  if(r.busy)body='<div style="font-size:14px;color:'+c[1]+';margin-top:6px">جارٍ القراءة…</div>';
+  else if(r.v!=null)body=`<div style="font-size:18px;font-weight:600;color:${c[1]}" dir="ltr">${nfm(r.v)}</div><div style="font-size:12px;color:#0F6E56;margin-top:2px">قُرئ من الصورة ✓</div>`+btn('إعادة');
+  else if(r.err)body=`<div style="font-size:12px;color:#a32d2d;margin-top:4px">${esc(r.err)}</div>`+btn('إعادة');
+  else body=btn('📷 أضف لقطة');
+  return `<div style="background:${r.err?'#fdecec':c[0]};border-radius:14px;padding:10px"><div style="font-size:12px;color:${c[1]}">${MH_NM[k]}</div>${body}</div>`}).join('');mhSum()}
+async function mhImg(k,file){if(!file)return;mhRes[k]={busy:1};mhGrid();
+ try{const {data}=await Tesseract.recognize(file,'eng+fra');const r=wmParse(k,data.text);mhRes[k]=r.v!=null?{v:r.v}:{err:/^ليست/.test(r.err||'')?'هذه الصورة ليست لـ '+MH_NM[k]:r.err}}
+ catch(e){mhRes[k]={err:'تعذّرت القراءة'}}
+ mhGrid()}
+function mhOpen(i){if(!isAdmin())return;const x=(window.__mhM||[])[i];if(!x)return;mhWho=x.w;mhShift=x.label;mhRes={};
+ $('mhwho').textContent='العامل: '+x.w+' · '+x.label;mhGrid();$('mh_cash').value='';$('mhnote').value='';$('mherr').textContent='';
+ const d=new Date(Math.min(x.end,Date.now()));$('mhat').value=d.getFullYear()+'-'+mhZ(d.getMonth()+1)+'-'+mhZ(d.getDate())+'T'+mhZ(d.getHours())+':'+mhZ(d.getMinutes());mhSum();$('mh').style.display='block'}
 function mhClose(){$('mh').style.display='none'}
 async function mhSave(){if(!isAdmin())return;const er=$('mherr');er.textContent='';
- if(!mhWho){er.textContent='اختر العامل';return}
+ if(!mhWho){er.textContent='لا توجد وردية محددة';return}
  const at=new Date($('mhat').value);if(isNaN(at)||at.getTime()>Date.now()+300000){er.textContent='وقت التسليم غير صالح';return}
- const bal={};for(const k of Object.keys(APPN)){const v=mhNum('mh_'+k);if(v==null){er.textContent='اكتب رصيد '+MH_NM[k]+' (اكتب 0 إن كان صفراً)';return}bal[k]=v}
+ const bal={};for(const k of Object.keys(APPN)){const r=mhRes[k];if(!r||r.busy){er.textContent='أضف لقطة '+MH_NM[k]+(r&&r.busy?' (انتظر انتهاء القراءة)':'');return}if(r.v==null){er.textContent='أعد لقطة '+MH_NM[k];return}bal[k]=r.v}
  const cash=mhNum('mh_cash');if(cash==null){er.textContent='اكتب النقد (اكتب 0 إن كان صفراً)';return}
  const tot=Object.values(bal).reduce((x,y)=>x+y,0)+cash;
- if(!confirm('حفظ تسليم '+mhWho+' بمجموع '+nfm(tot)+' MRU؟ سيبقى بانتظار اعتمادك.'))return;
- const z=n=>String(n).padStart(2,'0'),sd=new Date(at);if(sd.getHours()<14)sd.setDate(sd.getDate()-1);
- const shift=sd.getFullYear()+'-'+z(sd.getMonth()+1)+'-'+z(sd.getDate())+(mhWho==='داه'?' صباحية 8-20':' مسائية 20-8');
+ if(!confirm('حفظ تسليم '+mhWho+' بمجموع '+nfm(tot)+' MRU؟ تأكد أن الأرصدة المقروءة تطابق اللقطات. سيبقى بانتظار اعتمادك.'))return;
  const TS=firebase.firestore.FieldValue.serverTimestamp(),note=($('mhnote').value||'').trim().slice(0,200);
  $('mhsv').textContent='جارٍ الحفظ…';
  try{const b=db.batch();
-  b.set(db.collection('handovers').doc(),{worker:mhWho,shift,by:me.uid,source:'owner-manual',note,cash,balances:bal,at:firebase.firestore.Timestamp.fromDate(at),enteredAt:TS});
+  b.set(db.collection('handovers').doc(),{worker:mhWho,shift:mhShift,by:me.uid,source:'owner-manual',note,cash,balances:bal,at:firebase.firestore.Timestamp.fromDate(at),enteredAt:TS});
   b.set(db.collection('logs').doc(),{action:'handover_manual',byName:'المالك',worker:mhWho,amount:String(Math.round(tot*100)/100),mode:'owner',at:TS,by:me.uid});
   await b.commit();mhClose();toast('حُفظ التسليم · بانتظار اعتمادك')}
  catch(e){er.textContent='تعذّر الحفظ: تأكد من نشر قواعد Firebase الجديدة'}
@@ -572,7 +593,7 @@ function drawHov(){
  drawSal();
  if(!($('cap')&&document.activeElement===$('cap')))drawCap();
  const COL={bankily:'#e8b923',sedad:'#2f6fe4',masrivi:'#1D9E75',bimbank:'#8a5cd6',mobcash:'#e2552d',teamcash:'#1aa0c8'};
- {const mb=$('mhbtn');if(mb)mb.style.display=isAdmin()?'block':'none'}
+ mhBtnDraw();
  $('hov').innerHTML=handovers.map(h=>{const b=h.balances||{},sum=Object.values(b).reduce((x,y)=>x+Number(y||0),0),cash=Number(h.cash||0);
   const diff=diffOf(h),have=diff!=null;
   const pill=(t,bg,c)=>`<span style="font-size:13px;padding:5px 12px;border-radius:14px;background:${bg};color:${c};white-space:nowrap">${t}</span>`;
@@ -698,7 +719,7 @@ auth.onAuthStateChanged(async u=>{
   unsub.push(db.collection('logs').orderBy('at','desc').limit(100).onSnapshot(s=>{logs=s.docs.map(d=>d.data());drawLogs()}));
   unsub.push(db.collection('receipts').orderBy('at','desc').limit(30).onSnapshot(s=>{$('rclist').innerHTML=s.docs.map(d=>{const r=d.data();return `<div class="it entered"><div class="amt" style="text-decoration:none;color:inherit">${esc(r.amounts&&r.amounts[0])} MRU</div><div class="sub" style="direction:rtl">${fmt(r.at)} · ${esc(r.byName)} · ${esc(r.mode)}</div></div>`}).join('')}));
   unsub.push(db.collection('settings').doc('main').onSnapshot(d=>{capital=d.exists&&d.data().capital!=null?Number(d.data().capital):null;drawHov()},()=>{}));
-  unsub.push(db.collection('handovers').orderBy('at','desc').limit(60).onSnapshot(sn=>{handovers=sn.docs.map(d=>{const x=d.data(),bm=(x.balances||{}),o={};for(const k in bm)o[k]=bm[k];return {...x,balances:o,id:d.id}});drawHov();drawWM()},()=>{}));
+  unsub.push(db.collection('handovers').orderBy('at','desc').limit(60).onSnapshot(sn=>{hovLoaded=true;handovers=sn.docs.map(d=>{const x=d.data(),bm=(x.balances||{}),o={};for(const k in bm)o[k]=bm[k];return {...x,balances:o,id:d.id}});drawHov();drawWM()},()=>{}));
   unsub.push(db.collection('watchAck').onSnapshot(sn=>{wAck={};sn.docs.forEach(d=>wAck[d.id]=1);drawW()},()=>{}));
   unsub.push(db.collection('delRequests').where('status','==','pending').onSnapshot(sn=>{delReq=sn.docs.map(d=>({id:d.id,...d.data()}));drawW()},()=>{}));
   unsub.push(db.collection('devices').doc('samsung-tab').onSnapshot(d=>{dev=d.data()||null;updateDev()}));
