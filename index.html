@@ -79,7 +79,7 @@ nav .on svg{color:#fff;stroke:#fff}
  <div id="scanres"></div><h4>آخر الإيصالات</h4><div id="rclist"></div>
 </section>
 <section class="tab" id="t-bl"><div class="box" id="blbox"><div style="display:flex;justify-content:space-between;align-items:center"><b>القائمة السوداء</b><span id="blcount" style="font-size:12px;background:#fcebeb;color:#791f1f;padding:3px 10px;border-radius:20px">0 أرقام</span></div><div class="sub" style="direction:rtl;text-align:right;margin:4px 0 8px">أرقام المحتالين. تظهر على أي حوالة منها تحذير أحمر. لا يمنع الشحن.</div><input class="q" id="blp" type="tel" inputmode="numeric" placeholder="اكتب رقم الهاتف فقط" dir="ltr" style="margin-bottom:8px"><div class="sub" style="direction:rtl;text-align:right;margin-bottom:8px">يتعرف التطبيق على الاسم والمحفظة من حوالات هذا الرقم.</div><button class="big" style="margin:0 0 8px" onclick="blAdd()">إضافة</button></div><div id="bllist"></div></section>
-<section class="tab" id="t-rp"><div id="rpseg" style="display:flex;gap:4px;background:#fff;border-radius:14px;padding:4px;margin-bottom:10px"><button id="sg-rp" onclick="rpSeg('rp')">التقارير</button><button id="sg-mt" onclick="rpSeg('mt')">المطابقة</button></div><div id="rp-main"><div class="box" id="capbox"></div><div id="sal"></div><div id="hov"></div><div id="rep" style="display:none"></div></div><div id="rp-mt" style="display:none"><div class="box" id="wmbox"></div></div></section>
+<section class="tab" id="t-rp"><div id="rpseg" style="display:flex;gap:4px;background:#fff;border-radius:14px;padding:4px;margin-bottom:10px"><button id="sg-rp" onclick="rpSeg('rp')">التقارير</button><button id="sg-mt" onclick="rpSeg('mt')">المطابقة</button><button id="sg-cu" onclick="rpSeg('cu')">زبائن</button></div><div id="rp-main"><div class="box" id="capbox"></div><div id="sal"></div><div id="hov"></div><div id="rep" style="display:none"></div></div><div id="rp-mt" style="display:none"><div class="box" id="wmbox"></div></div><div id="rp-cu" style="display:none"></div></section>
 <section class="tab" id="t-st"><div class="box" id="me"></div><div class="box" id="devbox"></div><div class="box" id="wipebox" style="display:none"><b>مسح بيانات التجربة</b><div class="sub" style="direction:rtl;text-align:right;margin:4px 0 10px">يمسح التسليمات والإشعارات والصفحة الرئيسية والسجل. لا رجعة فيه. لا يمسح رأس المال ولا الحسابات.</div><button class="big" style="background:#fbe3e3;color:#a32d2d;margin:0" onclick="wipeAll()">مسح البيانات</button></div><button class="big" style="background:var(--r)" onclick="auth.signOut()">تسجيل الخروج</button></section>
 </main>
 <nav id="nav"></nav>
@@ -117,7 +117,7 @@ function drawNav(){const nav=$('nav'),W=nav.offsetWidth||360,H=84,top=24,i=tabs.
  const step=n=>{const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);navCx=from+(to-from)*e;paint(navCx);if(p<1)navAnim=requestAnimationFrame(step)};
  navAnim=requestAnimationFrame(step)}
 
-const DASH_V='v27';
+const DASH_V='v28';
 function dutyInfo(now){
  const d=new Date(now),h=d.getHours(),day=h>=8&&h<20;
  const st=new Date(d);st.setMinutes(0,0,0);
@@ -201,7 +201,37 @@ async function saveCust(n){
 async function delCust(n){
  if(!confirm('حذف هذا المعرّف؟'))return;
  try{await db.collection('customers').doc(n).set({[custSel]:firebase.firestore.FieldValue.delete(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});closeSearch();toast('تم الحذف')}catch(e){toast('تعذر الحذف: '+(e.code||e.message))}}
-function rpSeg(k){['rp','mt'].forEach(x=>{const b=$('sg-'+x);b.style.cssText='flex:1;border:0;border-radius:10px;padding:8px;font:inherit;font-size:13px;'+(x===k?'background:#2f4b82;color:#fff':'background:#f3f6fb;color:#6f7f99')});$('rp-main').style.display=k==='rp'?'':'none';$('rp-mt').style.display=k==='mt'?'':'none'}
+function rpSeg(k){['rp','mt','cu'].forEach(x=>{const b=$('sg-'+x);b.style.cssText='flex:1;border:0;border-radius:10px;padding:8px;font:inherit;font-size:13px;'+(x===k?'background:#2f4b82;color:#fff':'background:#f3f6fb;color:#6f7f99')});$('rp-main').style.display=k==='rp'?'':'none';$('rp-mt').style.display=k==='mt'?'':'none';$('rp-cu').style.display=k==='cu'?'':'none';if(k==='cu')cuRender()}
+let cuDay=mid(Date.now()),cuBank='all';
+const WLN={Bankily:'بنكيلي',Sedad:'سداد',Masrivi:'مصرفي',Bimbank:'Bimbank'},WLC={Bankily:['#dcebff','#185fa5'],Sedad:['#d9f3e8','#0f6e56'],Masrivi:['#e8e4ff','#534ab7'],Bimbank:['#ffe1ec','#993556']};
+const cuKey=t=>(t.phone&&String(t.phone).replace(/\D/g,''))||cleanNm(t.sender)||'?';
+const cuList=day=>allTx.filter(t=>{if(isOut(t))return false;const m=tms(t);return m>=day&&m<addD(day,1)});
+const cuCharged=t=>isE(t)&&!isRetIn(t);
+function cuStat(day,first){const L=cuList(day),ch=new Set();L.forEach(t=>{if(cuCharged(t))ch.add(cuKey(t))});let nw=0;ch.forEach(k=>{if(first[k]>=day)nw++});return {L,ch:ch.size,nw,tx:L.length}}
+function cuMove(n){const t=mid(Date.now());cuDay=Math.min(addD(cuDay,n),t);cuRender()}
+function cuSetBank(b){cuBank=b;cuRender()}
+function cuRender(){
+ const el=$('rp-cu');if(!el||el.style.display==='none')return;
+ const first={};allTx.forEach(t=>{if(isOut(t))return;const m=tms(t),k=cuKey(t);if(m&&(first[k]==null||m<first[k]))first[k]=m});
+ const today=mid(Date.now()),st=cuStat(cuDay,first),g={};
+ st.L.forEach(t=>{const k=cuKey(t),o=g[k]||(g[k]={name:cleanNm(t.sender),phone:t.phone||'',banks:new Set(),n:0,sum:0,un:0});if(!o.name)o.name=cleanNm(t.sender);if(t.bank)o.banks.add(t.bank);o.n++;o.sum+=Number(t.amount||0);if(!cuCharged(t))o.un++});
+ const rows=Object.values(g).filter(o=>cuBank==='all'||o.banks.has(cuBank)).sort((a,b)=>b.n-a.n||b.sum-a.sum);
+ const arrow=(n,dis)=>`<button ${dis?'disabled':''} onclick="cuMove(${n})" style="width:34px;height:34px;border:0;border-radius:50%;font-size:18px;${dis?'background:#f2f3f6;color:#b6bcc8':'background:#eaf1fd;color:#185FA5'}">${n<0?'›':'‹'}</button>`;
+ const dl=cuDay===today?'اليوم · '+new Date(cuDay).toLocaleDateString('ar',{weekday:'long',day:'numeric',month:'long'}):new Date(cuDay).toLocaleDateString('ar',{weekday:'long',day:'numeric',month:'long'});
+ const chip=(k,l)=>`<button onclick="cuSetBank('${k}')" style="border:0;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;${cuBank===k?'background:#2f4b82;color:#fff':'background:#fff;color:#7a86a3'}">${l}</button>`;
+ const tile=(l,v,c,fg)=>`<div style="flex:1;background:#fff;border-radius:16px;padding:10px 12px"><div style="font-size:11px;color:${c}">${l}</div><div style="font-size:22px;font-weight:600;color:${fg||'#1e2a44'}" dir="ltr">${v}</div></div>`;
+ const COLS=[['#e8e4ff','#534ab7'],['#ffe9c7','#854f0b'],['#d9f3e8','#0f6e56'],['#ffe1ec','#993556'],['#dcebff','#185fa5']];
+ const list=rows.map((o,i)=>{const nm=o.name||'',ini=nm?nm.charAt(0).toUpperCase():'؟',c=nm?COLS[(nm.charCodeAt(0)||0)%COLS.length]:['#f1f3f6','#7a86a3'];
+  const chips=[...o.banks].map(b=>{const w=WLC[b]||['#f1f3f6','#7a86a3'];return `<span style="background:${w[0]};color:${w[1]};border-radius:8px;padding:2px 10px;font-size:11px">${esc(WLN[b]||b)}</span>`}).join(' ');
+  return `<div style="display:flex;align-items:center;gap:10px;padding:12px 0;${i<rows.length-1?'border-bottom:0.5px solid #eef0f4':''}"><span style="width:38px;height:38px;border-radius:14px;background:${c[0]};color:${c[1]};display:flex;align-items:center;justify-content:center;font-weight:600;flex:none">${esc(ini)}</span><div style="flex:1;min-width:0"><div style="font-weight:600;${nm?'':'color:#7a86a3'}">${nm?esc(nm):'اسم غير معروف'}</div><div style="font-size:12px;color:#7a86a3" dir="ltr">${esc(o.phone)}</div></div><div style="text-align:left">${chips}<div style="font-size:12px;margin-top:4px"><b dir="ltr">${o.n}</b> ${o.n===1?'حوالة':'حوالات'} · <b dir="ltr">${nf0(o.sum)}</b> MRU</div>${o.un?`<div style="font-size:11px;color:#8a6d00">${o.un} لم تشحن</div>`:''}</div></div>`}).join('')||'<div style="padding:16px;text-align:center;color:#7a86a3">لا زبائن في هذا اليوم</div>';
+ let trs='';for(let i=0;i<7;i++){const d=addD(today,-i),x=cuStat(d,first);trs+=`<div style="display:flex;padding:10px 0;${i<6?'border-bottom:0.5px solid #eef0f4':''}"><span style="flex:1.2;${d===cuDay?'font-weight:600':''}">${i===0?'اليوم':new Date(d).toLocaleDateString('ar',{weekday:'long',day:'numeric'})}</span><span style="flex:1;text-align:center" dir="ltr">${x.ch}</span><span style="flex:1;text-align:center;color:#0f6e56" dir="ltr">${x.nw}</span><span style="flex:1;text-align:center" dir="ltr">${x.tx}</span></div>`}
+ el.innerHTML=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">${arrow(-1,false)}<div style="flex:1;text-align:center;font-weight:600">${dl}</div>${arrow(1,cuDay>=today)}</div>`+
+ `<div style="display:flex;gap:8px;margin-bottom:10px">${tile('زبائن شحنوا',st.ch,'#5a6fa8')}${tile('منهم جدد',st.nw,'#0f6e56','#0f6e56')}</div>`+
+ `<div style="display:flex;gap:6px;margin-bottom:10px;overflow-x:auto">${chip('all','الكل')}${chip('Bankily','بنكيلي')}${chip('Sedad','سداد')}${chip('Masrivi','مصرفي')}${chip('Bimbank','Bimbank')}</div>`+
+ `<div style="background:#fff;border-radius:20px;padding:4px 14px;margin-bottom:10px">${list}</div>`+
+ `<div style="background:#fff;border-radius:20px;padding:6px 14px"><div style="display:flex;padding:8px 0;font-size:11px;color:#7a86a3;border-bottom:0.5px solid #e3e6ec"><span style="flex:1.2">اليوم</span><span style="flex:1;text-align:center">زبائن</span><span style="flex:1;text-align:center">جدد</span><span style="flex:1;text-align:center">حوالات</span></div>${trs}</div>`+
+ `<div style="font-size:11px;color:#7a86a3;margin:8px 4px">الزبون = رقم المرسل. «جدد» = لم يظهر قبل ذلك اليوم في الحوالات المحمّلة (آخر 300 فقط)، فقد تكون أرقام الأيام الأقدم ناقصة.</div>`}
+setInterval(()=>{try{cuRender()}catch(e){}},30000);
 function go(k){curTab=k;tabs.forEach(([t])=>{$('t-'+t).classList.toggle('show',t===k);$('n-'+t).classList.toggle('on',t===k)});drawNav()}
 addEventListener('resize',drawNav);rpSeg('rp');
 go('home');
