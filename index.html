@@ -479,7 +479,7 @@ function drawHov(){
   const mini=(k,v)=>{const x=AI[k];return `<div style="background:#f6f8fc;border-radius:16px;padding:10px;display:flex;align-items:center;gap:8px"><span style="width:28px;height:28px;border-radius:10px;background:${x[2]};color:${x[3]};display:flex;align-items:center;justify-content:center;font-weight:600;flex:none">${x[0]}</span><div><div style="font-size:11px;color:#7a86a3">${x[1]}</div><div style="font-weight:600" dir="ltr">${v!=null?nf0(v):'—'}</div></div></div>`};
   const tl=(l,v,bg,fg)=>`<div style="background:${bg};border-radius:18px;padding:12px"><div style="font-size:11px;color:${fg}">${l}</div><div style="font-size:17px;font-weight:600;margin-top:4px;color:#1e2a44" dir="ltr">${v}</div></div>`;
   const minis=Object.keys(APPN).map(k=>mini(k,b[k])).join('')+mini('cash',cash);
-  const act=(isAdmin()&&h.id)?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${!okd&&R?`<button onclick="approveH('${h.id}')" style="border:0;background:#2f6fe4;color:#fff;border-radius:999px;padding:9px 18px;font:inherit;font-size:14px;font-weight:600">اعتماد التسليم</button>`:''}${okd?`<button onclick="shareH('${h.id}')" style="border:0;background:#25a244;color:#fff;border-radius:999px;padding:9px 18px;font:inherit;font-size:14px;font-weight:600">إرسال للعامل</button>`:''}<button onclick="delHandover('${h.id}')" style="border:1px solid #f0c3bd;background:#fdf2f0;color:#c0392b;border-radius:999px;padding:8px 14px;font:inherit;font-size:12px">حذف هذا التسليم</button></div>`:'';
+  const act=(isAdmin()&&h.id)?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${!okd&&R?`<button onclick="approveH('${h.id}')" style="border:0;background:#2f6fe4;color:#fff;border-radius:999px;padding:9px 18px;font:inherit;font-size:14px;font-weight:600">اعتماد التسليم</button>`:''}${WA_NUM[nm]?`<button onclick="waH('${h.id}')" style="border:0;background:#25d366;color:#fff;border-radius:999px;padding:9px 18px;font:inherit;font-size:14px;font-weight:600">واتساب ${esc(nm)}</button>`:''}<button onclick="shareH('${h.id}')" style="border:0;background:#e7f6ec;color:#1f7a55;border-radius:999px;padding:9px 16px;font:inherit;font-size:14px;font-weight:600">مشاركة</button><button onclick="delHandover('${h.id}')" style="border:1px solid #f0c3bd;background:#fdf2f0;color:#c0392b;border-radius:999px;padding:8px 14px;font:inherit;font-size:12px">حذف هذا التسليم</button></div>`:'';
   return `<div style="background:linear-gradient(160deg,#e8f0ff 0%,#f3ecff 55%,#ffeef3 100%);border-radius:30px;padding:12px;margin-top:12px"><div style="background:rgba(255,255,255,.85);border-radius:26px;padding:16px;box-shadow:0 8px 28px rgba(60,72,140,.10)">`+
   `<div style="display:flex;align-items:center;gap:10px"><div style="width:42px;height:42px;border-radius:16px;background:${ah?'#dbe7fb':'#ffe9c7'};color:${ah?'#185FA5':'#854f0b'};display:flex;align-items:center;justify-content:center;font-weight:600;font-size:17px;flex:none">${esc(nm.charAt(0))}</div><div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:600;color:#1e2a44">تسليم ${esc(nm)}</div><div style="font-size:11px;color:#7a86a3">${fmt(h.at)} · ${esc(h.shift||'')}</div></div>${d}</div>`+
   `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">${tl('رأس المال قبله',R?nfm(R.prev):'—','#eef3ff','#5a6fa8')}${tl('مجموع ما أرسله',nfm(sent),'#f1eeff','#6a5cc2')}</div>`+
@@ -494,8 +494,8 @@ async function approveH(id){const h=handovers.find(x=>x.id===id);if(!h||!isAdmin
  const sent=totOf(h),R=hAdj(h),hf=R.hf,ad=R.adj,ded=ad<-0.005?-ad:0;
  if(!confirm('سيصبح رأس المال '+nfm(sent)+' MRU'+(ded>0?'\nرسوم السحب في ورديته: '+nfm(hf.fees)+(hf.unk?' ('+hf.unk+' سحب رسومه غير معروفة لم يُحسب)':'')+'\nوسيُخصم '+nfm(ded)+' من راتب '+(h.worker||'العامل')+' ('+nfm(SALARY)+' ← '+nfm(Math.max(0,SALARY-ded))+')':'\nولا يُخصم شيء من الراتب')+'\n\nلا يمكن التراجع إلا بحذف التسليم. متابعة؟'))return;
  try{await db.collection('handovers').doc(id).update({approved:true,ded:Math.round(ded*100)/100,approvedAt:firebase.firestore.FieldValue.serverTimestamp()});toast('تم الاعتماد')}catch(e){toast('تعذر الاعتماد: انشر قواعد Firebase الجديدة')}}
-function shareH(id){const h=handovers.find(x=>x.id===id);if(!h)return;
- const b=h.balances||{},cash=Number(h.cash||0),sum=Object.values(b).reduce((x,y)=>x+Number(y||0),0),sent=sum+cash,R=hAdj(h),adj=R?R.adj:null,hf=R?R.hf:{fees:0,n:0,unk:0},ded=Number(h.ded||0);
+function hCanvas(h){
+ const b=h.balances||{},cash=Number(h.cash||0),sum=Object.values(b).reduce((x,y)=>x+Number(y||0),0),sent=sum+cash,R=hAdj(h),adj=R?R.adj:null,hf=R?R.hf:{fees:0,n:0,unk:0},ded=okH(h)?Number(h.ded||0):(adj!=null&&adj<-0.005?-adj:0);
  const W=720,H=1250,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
  const fm=v=>Number(v).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2}),f0=v=>Number(v).toLocaleString('en',{maximumFractionDigits:0});
  const rr=(x,y,w,hh,r,f)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+hh,r);c.arcTo(x+w,y+hh,x,y+hh,r);c.arcTo(x,y+hh,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();c.fillStyle=f;c.fill()};
@@ -506,7 +506,7 @@ function shareH(id){const h=handovers.find(x=>x.id===id);if(!h)return;
  let y=52;rr(R0-84,y,84,84,30,nm==='أحمد'?'#dbe7fb':'#ffe9c7');t(nm.charAt(0),R0-42,y+56,40,nm==='أحمد'?'#185FA5':'#854f0b',600);
  t('تسليم '+nm,R0-102,y+36,34,'#1e2a44',600,'right');
  const when=h.at&&h.at.toDate?h.at.toDate().toLocaleDateString('ar',{day:'numeric',month:'long',year:'numeric'}):'';t(when+' · '+(h.shift||''),R0-102,y+72,22,'#7a86a3',400,'right');
- rr(ix,y+14,150,50,25,'#dff4ea');t('معتمد ✓',ix+75,y+48,24,'#0F6E56',600);
+ {const ok=okH(h);rr(ix,y+14,ok?150:210,50,25,ok?'#dff4ea':'#fff3d6');t(ok?'معتمد ✓':'بانتظار الاعتماد',ix+(ok?75:105),y+48,24,ok?'#0F6E56':'#8a6d00',600)}
  const cw=(iw-16)/2;y=162;
  rr(R0-cw,y,cw,120,36,'#eef3ff');t('رأس المال قبله',R0-cw/2,y+40,22,'#5a6fa8');t(R?fm(R.prev):'—',R0-cw/2,y+88,36,'#1e2a44',600);
  rr(ix,y,cw,120,36,'#f1eeff');t('مجموع ما أرسله',ix+cw/2,y+40,22,'#6a5cc2');t(fm(sent),ix+cw/2,y+88,36,'#1e2a44',600);
@@ -523,6 +523,14 @@ function shareH(id){const h=handovers.find(x=>x.id===id);if(!h)return;
  const items=Object.keys(APPN).map(k=>[k,b[k]]).concat([['cash',cash]]);
  items.forEach((it,i)=>{const x0=i%2===0?R0-cw:ix,yy=y+Math.floor(i/2)*118,a=AI[it[0]];rr(x0,yy,cw,104,32,'#f6f8fc');rr(x0+cw-76,yy+24,56,56,20,a[2]);t(a[0],x0+cw-48,yy+64,28,a[3],600);t(a[1],x0+cw-92,yy+42,21,'#7a86a3',400,'right');t(it[1]!=null?f0(it[1]):'—',x0+cw-92,yy+82,32,'#1e2a44',600,'right')});
  t('ElyazeCash',W/2,H-52,22,'#9aa7c2');
+ return cv}
+const WA_NUM={'أحمد':'22238038908'};
+function waH(id){const h=handovers.find(x=>x.id===id);if(!h)return;const num=WA_NUM[h.worker];if(!num)return;
+ const cv=hCanvas(h),bl=new Promise(r=>cv.toBlob(r,'image/png')),url='https://wa.me/'+num+'?text='+encodeURIComponent('كشف تسليم '+(h.worker||'')+' — الصورة في الأسفل');
+ let copied=false;
+ try{navigator.clipboard.write([new ClipboardItem({'image/png':bl})]).then(()=>{toast('نُسخت الصورة، الصقها في المحادثة وأرسلها');location.href=url},()=>{toast('تعذر نسخ الصورة، استخدم زر إرسال للعامل');location.href=url});copied=true}catch(e){}
+ if(!copied){toast('تعذر نسخ الصورة، استخدم زر إرسال للعامل');location.href=url}}
+function shareH(id){const h=handovers.find(x=>x.id===id);if(!h)return;const nm=h.worker||'',cv=hCanvas(h);
  cv.toBlob(async bl=>{const f=new File([bl],'elyaze-handover.png',{type:'image/png'});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:'كشف تسليم '+nm});return}}catch(e){if(e&&e.name==='AbortError')return}
   window.open(URL.createObjectURL(bl),'_blank')},'image/png')}
