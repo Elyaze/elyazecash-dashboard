@@ -157,7 +157,7 @@ function drawNav(){const nav=$('nav'),W=nav.offsetWidth||360,H=84,top=24,i=tabs.
  const step=n=>{const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);navCx=from+(to-from)*e;paint(navCx);if(p<1)navAnim=requestAnimationFrame(step)};
  navAnim=requestAnimationFrame(step)}
 
-const DASH_V='v45';
+const DASH_V='v46';
 try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const DASH_V='(v\d+)'/);if(m&&m[1]!==DASH_V&&!/[?&]r=/.test(location.search))location.replace(location.pathname+'?v='+m[1]+'&r='+Date.now())}).catch(()=>{})}catch(e){}
 function dutyInfo(now){
  const d=new Date(now),h=d.getHours(),day=h>=8&&h<20;
@@ -177,7 +177,7 @@ async function srGo(){const out=$('sr-out');const ph=($('sr-ph').value||'').repl
  if(dt){const d0=new Date(dt+'T00:00:00').getTime();L=L.filter(t=>tms(t)>=d0&&tms(t)<d0+864e5)}
  L.sort((a,b)=>tms(b)-tms(a));
  if(!L.length){out.innerHTML='<div style="background:#fff;border-radius:16px;padding:14px;color:#5f6b7a;font-size:13px">لا توجد حوالة بهذه البيانات'+(dt?' في هذا اليوم':'')+'</div>';return}
- out.innerHTML=L.slice(0,40).map(t=>{const d=new Date(tms(t)),ch=isE(t),o=isOut(t),en=t.enteredAt&&t.enteredAt.toDate?t.enteredAt.toDate():null;return `<div style="background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center"><b>${o?'−':'+'} ${esc(t.amount)} MRU · ${esc(WLN[t.bank]||t.bank||'')}</b><span style="font-size:12px;padding:2px 10px;border-radius:999px;background:${ch?'#e3f4ec':'#fff1d6'};color:${ch?'#0f6e56':'#8a5a00'}">${ch?'شُحنت':'لم تشحن'}</span></div><div style="font-size:12px;color:#5f6b7a;margin-top:3px">${d.getDate()}/${d.getMonth()+1} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}${t.sender?' · '+esc(cleanNm(t.sender)||t.sender):''}${ch&&t.enteredByName?' · شحنها '+esc(t.enteredByName)+(en?' '+String(en.getHours()).padStart(2,'0')+':'+String(en.getMinutes()).padStart(2,'0'):''):''}</div></div>`}).join('')}
+ out.innerHTML=L.slice(0,40).map(t=>{const d=new Date(tms(t)),ch=isE(t),o=isOut(t),en=t.enteredAt&&t.enteredAt.toDate?t.enteredAt.toDate():null;return `<div style="background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center"><b>${o?'−':'+'} ${esc(t.amount)} MRU · ${esc(WLN[t.bank]||t.bank||'')}</b><span style="font-size:12px;padding:2px 10px;border-radius:999px;background:${o?'#fde8e8':ch?'#e3f4ec':'#fff1d6'};color:${o?'#a32d2d':ch?'#0f6e56':'#8a5a00'}">${o?'سحب':ch?'شُحنت':'لم تشحن'}</span></div><div style="font-size:12px;color:#5f6b7a;margin-top:3px">${d.getDate()}/${d.getMonth()+1} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}${t.sender?' · '+esc(cleanNm(t.sender)||t.sender):''}${ch&&t.enteredByName?' · شحنها '+esc(t.enteredByName)+(en?' '+String(en.getHours()).padStart(2,'0')+':'+String(en.getMinutes()).padStart(2,'0'):''):''}</div></div>`}).join('')}
 const BK_KEY='ec_lastBackup';
 async function doBackup(){if(!isAdmin())return;const b=$('bkbtn');b.textContent='جارٍ التجهيز…';try{const out={at:new Date().toISOString()},cols=['transfers','handovers','logs','blacklist','customers'];
   const cv=v=>v&&v.toDate?v.toDate().toISOString():(Array.isArray(v)?v.map(cv):(v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,cv(x)])):v));
