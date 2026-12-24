@@ -158,7 +158,7 @@ function drawNav(){const nav=$('nav'),W=nav.offsetWidth||360,H=84,top=24,i=tabs.
  const step=n=>{const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);navCx=from+(to-from)*e;paint(navCx);if(p<1)navAnim=requestAnimationFrame(step)};
  navAnim=requestAnimationFrame(step)}
 
-const DASH_V='v48';
+const DASH_V='v49';
 try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const DASH_V='(v\d+)'/);if(m&&m[1]!==DASH_V&&!/[?&]r=/.test(location.search))location.replace(location.pathname+'?v='+m[1]+'&r='+Date.now())}).catch(()=>{})}catch(e){}
 function dutyInfo(now){
  const d=new Date(now),h=d.getHours(),day=h>=8&&h<20;
@@ -180,12 +180,20 @@ async function srGo(){const out=$('sr-out');const ph=($('sr-ph').value||'').repl
  if(!L.length){out.innerHTML='<div style="background:#fff;border-radius:16px;padding:14px;color:#5f6b7a;font-size:13px">لا توجد حوالة بهذه البيانات'+(dt?' في هذا اليوم':'')+'</div>';return}
  out.innerHTML=L.slice(0,40).map(t=>{const d=new Date(tms(t)),ch=isE(t),o=isOut(t),en=t.enteredAt&&t.enteredAt.toDate?t.enteredAt.toDate():null;return `<div style="background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center"><b>${o?'−':'+'} ${esc(t.amount)} MRU · ${esc(WLN[t.bank]||t.bank||'')}</b><span style="font-size:12px;padding:2px 10px;border-radius:999px;background:${o?'#fde8e8':ch?'#e3f4ec':'#fff1d6'};color:${o?'#a32d2d':ch?'#0f6e56':'#8a5a00'}">${o?'سحب':ch?'شُحنت':'لم تشحن'}</span></div><div style="font-size:12px;color:#5f6b7a;margin-top:3px">${d.getDate()}/${d.getMonth()+1} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}${t.sender?' · '+esc(cleanNm(t.sender)||t.sender):''}${ch&&t.enteredByName?' · شحنها '+esc(t.enteredByName)+(en?' '+String(en.getHours()).padStart(2,'0')+':'+String(en.getMinutes()).padStart(2,'0'):''):''}</div></div>`}).join('')}
 const BK_KEY='ec_lastBackup';
-async function doBackup(){if(!isAdmin())return;const b=$('bkbtn');b.textContent='جارٍ التجهيز…';try{const out={at:new Date().toISOString()},cols=['transfers','handovers','logs','blacklist','customers','watchNums','settings'];
+async function doBackup(){if(!isAdmin())return;const b=$('bkbtn');b.textContent='جارٍ التجهيز…';let step='';
+ try{const out={at:new Date().toISOString()},must=['transfers','handovers','logs','blacklist','customers'],opt=['watchNums','settings'],skipped=[];
   const cv=v=>v&&v.toDate?v.toDate().toISOString():(Array.isArray(v)?v.map(cv):(v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,cv(x)])):v));
-  for(const c of cols){const sn=await db.collection(c).get();out[c]=sn.docs.map(d=>({id:d.id,...cv(d.data())}))}
+  for(const c of must.concat(opt)){step=c;try{const sn=await db.collection(c).get();out[c]=sn.docs.map(d=>({id:d.id,...cv(d.data())}))}catch(e){if(must.includes(c))throw e;skipped.push(c)}}
+  if(skipped.length)out.skipped=skipped;
+  step='file';
   const f=new File([JSON.stringify(out)],'elyazecash-backup-'+new Date().toISOString().slice(0,10)+'.json',{type:'application/json'});
-  if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()}
-  localStorage.setItem(BK_KEY,String(Date.now()))}catch(e){if(!(e&&e.name==='AbortError'))alert('تعذّر إنشاء النسخة')}b.textContent='تنزيل نسخة احتياطية الآن';drawBk();drawW()}
+  const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()};
+  step='share';let shared=false;
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});shared=true}catch(e){if(e&&e.name==='AbortError'){b.textContent='تنزيل نسخة احتياطية الآن';drawBk();return}}}
+  if(!shared)dl();
+  localStorage.setItem(BK_KEY,String(Date.now()));if(skipped.length)toast('تمت النسخة، لكن لم تُحفظ: '+skipped.join('، '))}
+ catch(e){alert('تعذّر إنشاء النسخة ('+step+'): '+String((e&&(e.code||e.name))||'')+' '+String((e&&e.message)||'').slice(0,90))}
+ b.textContent='تنزيل نسخة احتياطية الآن';drawBk();drawW()}
 function drawBk(){const el=$('bkbox');if(!el)return;if(!isAdmin()){el.style.display='none';return}el.style.display='';const l=Number(localStorage.getItem(BK_KEY)||0),d=l?Math.floor((Date.now()-l)/864e5):null;el.innerHTML=`<b>نسخة احتياطية</b><div class="sub" style="margin:6px 0">${l?'آخر نسخة: قبل '+d+' يوم':'لم تُنشأ نسخة بعد'}</div><button id="bkbtn" onclick="doBackup()" style="width:100%;padding:11px;border:0;border-radius:12px;background:#4a52d6;color:#fff;font:inherit">تنزيل نسخة احتياطية الآن</button><button onclick="$('rsfile').click()" style="width:100%;padding:11px;border:0;border-radius:12px;background:#e6e8ff;color:#4a52d6;font:inherit;margin-top:8px">استعادة من ملف</button>`}
 const WATCH_DEF=[['أحمد','38038908'],['داه','33090354']];let WATCH=WATCH_DEF.slice();let delReq=[],wAck={};
 function watchWho(t){const d=((t.sender||'')+' '+(t.phone||'')+' '+(t.raw||'')).replace(/[^0-9]/g,'');for(const w of WATCH)if(d.includes(w[1]))return w[0];return null}
