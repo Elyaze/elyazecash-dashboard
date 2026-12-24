@@ -89,6 +89,7 @@ header{color:#4a52d6}
 <div id="mherr" style="color:#a32d2d;font-size:13px;margin-top:10px;min-height:18px"></div>
 <div style="display:flex;gap:8px;margin-top:6px"><button onclick="mhSave()" id="mhsv" style="flex:2;border:0;background:#1e2a44;color:#fff;border-radius:16px;padding:14px;font:inherit;font-size:15px;font-weight:600">حفظ التسليم</button><button onclick="mhClose()" style="flex:1;border:0;background:#eef1f6;color:#44506b;border-radius:16px;padding:14px;font:inherit;font-size:15px">إلغاء</button></div>
 </div></div>
+<div id="rsm" style="display:none;position:fixed;inset:0;background:rgba(20,28,50,.45);z-index:96;overflow:auto"><div style="max-width:420px;margin:50px auto;background:#fff;border-radius:26px;padding:18px" dir="rtl"><div style="font-size:16px;font-weight:600;color:#1e2a44">استعادة من نسخة</div><div id="rsat" style="font-size:12px;color:#7a86a3;margin:4px 0 12px"></div><div id="rsrows"></div><div style="font-size:12px;color:#7a86a3;margin:6px 2px 12px;line-height:1.6">لا يمسح شيئاً ولا يغيّر ما هو موجود. يعيد الناقص فقط.</div><button id="rsgo" onclick="rsGo()" style="width:100%;padding:13px;border:0;border-radius:16px;background:#4a52d6;color:#fff;font:inherit;font-size:15px;font-weight:600">استعادة</button><button onclick="rsClose()" style="width:100%;padding:13px;border:0;border-radius:16px;background:#f0f1f7;color:#4a4f6b;font:inherit;font-size:15px;margin-top:8px">إلغاء</button></div></div>
 <div id="adjm" style="display:none;position:fixed;inset:0;background:rgba(20,28,50,.45);z-index:95;overflow:auto"><div style="max-width:420px;margin:60px auto;background:#fff;border-radius:26px;padding:18px" dir="rtl">
 <div style="font-size:16px;font-weight:600;color:#1e2a44">تسوية على التسليم</div>
 <div style="font-size:12px;color:#7a86a3;margin:12px 2px 6px">المبلغ (موجب يُنقص الخصم، مثل 130)</div>
@@ -120,7 +121,7 @@ header{color:#4a52d6}
 </section>
 <section class="tab" id="t-bl"><div class="box" id="blbox"><div style="display:flex;justify-content:space-between;align-items:center"><b>القائمة السوداء</b><span id="blcount" style="font-size:12px;background:#fcebeb;color:#791f1f;padding:3px 10px;border-radius:20px">0 أرقام</span></div><div class="sub" style="direction:rtl;text-align:right;margin:4px 0 8px">أرقام المحتالين. تظهر على أي حوالة منها تحذير أحمر. لا يمنع الشحن.</div><input class="q" id="blp" type="tel" inputmode="numeric" placeholder="اكتب رقم الهاتف فقط" dir="ltr" style="margin-bottom:8px"><div class="sub" style="direction:rtl;text-align:right;margin-bottom:8px">يتعرف التطبيق على الاسم والمحفظة من حوالات هذا الرقم.</div><button class="big" style="margin:0 0 8px" onclick="blAdd()">إضافة</button></div><div class="box" id="wkbox" style="display:none;border:1.5px solid #f3c9c9"><div style="display:flex;justify-content:space-between;align-items:center"><b>أرقام المراقبة</b><span id="wkcount" style="font-size:12px;background:#e6e8ff;color:#3c3489;padding:3px 10px;border-radius:20px">0 أرقام</span></div><div class="sub" style="direction:rtl;text-align:right;margin:4px 0 10px">عندما ترسل محفظتنا مالاً إلى أحد هذه الأرقام يظهر لك تنبيه أحمر مقفل. للمالك فقط.</div><div id="wklist"></div><div style="display:flex;gap:8px"><input class="q" id="wkn" placeholder="الاسم" maxlength="30" style="flex:1;margin:0;min-width:0"><input class="q" id="wkp" type="tel" inputmode="numeric" placeholder="رقم الهاتف" dir="ltr" style="flex:1.4;margin:0;min-width:0"></div><button class="big" style="margin:10px 0 0;background:#4a52d6" onclick="wkAdd()">إضافة رقم مراقبة</button></div><div id="bllist"></div></section>
 <section class="tab" id="t-rp"><div id="rpseg" style="display:flex;gap:4px;background:#fff;border-radius:14px;padding:4px;margin-bottom:10px"><button id="sg-rp" onclick="rpSeg('rp')">التقارير</button><button id="sg-mt" onclick="rpSeg('mt')">المطابقة</button><button id="sg-sr" onclick="rpSeg('sr')">بحث</button><button id="sg-cu" onclick="rpSeg('cu')">زبائن</button></div><div id="rp-main"><div class="box" id="capbox"></div><div id="sal"></div><div id="latebox"></div><div id="mhbtn" style="display:none"></div><div id="hov"></div><div id="rep" style="display:none"></div></div><div id="rp-mt" style="display:none"><div class="box" id="wmbox"></div></div><div id="rp-sr" style="display:none"></div><div id="rp-cu" style="display:none"></div></section>
-<section class="tab" id="t-st"><div class="box" id="me"></div><div class="box" id="devbox"></div><div class="box" id="bkbox"></div><div class="box" id="wipebox" style="display:none"><b>مسح بيانات التجربة</b><div class="sub" style="direction:rtl;text-align:right;margin:4px 0 10px">يمسح التسليمات والإشعارات والصفحة الرئيسية والسجل. لا رجعة فيه. لا يمسح رأس المال ولا الحسابات.</div><button class="big" style="background:#fbe3e3;color:#a32d2d;margin:0" onclick="wipeAll()">مسح البيانات</button></div><button class="big" style="background:var(--r)" onclick="auth.signOut()">تسجيل الخروج</button></section>
+<section class="tab" id="t-st"><div class="box" id="me"></div><div class="box" id="devbox"></div><div class="box" id="bkbox"></div><input type="file" id="rsfile" accept=".json,application/json" style="display:none" onchange="rsPick(this.files[0]);this.value=''"><div class="box" id="wipebox" style="display:none"><b>مسح بيانات التجربة</b><div class="sub" style="direction:rtl;text-align:right;margin:4px 0 10px">يمسح التسليمات والإشعارات والصفحة الرئيسية والسجل. لا رجعة فيه. لا يمسح رأس المال ولا الحسابات.</div><button class="big" style="background:#fbe3e3;color:#a32d2d;margin:0" onclick="wipeAll()">مسح البيانات</button></div><button class="big" style="background:var(--r)" onclick="auth.signOut()">تسجيل الخروج</button></section>
 </main>
 <nav id="nav"></nav>
 </div>
@@ -157,7 +158,7 @@ function drawNav(){const nav=$('nav'),W=nav.offsetWidth||360,H=84,top=24,i=tabs.
  const step=n=>{const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);navCx=from+(to-from)*e;paint(navCx);if(p<1)navAnim=requestAnimationFrame(step)};
  navAnim=requestAnimationFrame(step)}
 
-const DASH_V='v47';
+const DASH_V='v48';
 try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const DASH_V='(v\d+)'/);if(m&&m[1]!==DASH_V&&!/[?&]r=/.test(location.search))location.replace(location.pathname+'?v='+m[1]+'&r='+Date.now())}).catch(()=>{})}catch(e){}
 function dutyInfo(now){
  const d=new Date(now),h=d.getHours(),day=h>=8&&h<20;
@@ -179,13 +180,13 @@ async function srGo(){const out=$('sr-out');const ph=($('sr-ph').value||'').repl
  if(!L.length){out.innerHTML='<div style="background:#fff;border-radius:16px;padding:14px;color:#5f6b7a;font-size:13px">لا توجد حوالة بهذه البيانات'+(dt?' في هذا اليوم':'')+'</div>';return}
  out.innerHTML=L.slice(0,40).map(t=>{const d=new Date(tms(t)),ch=isE(t),o=isOut(t),en=t.enteredAt&&t.enteredAt.toDate?t.enteredAt.toDate():null;return `<div style="background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center"><b>${o?'−':'+'} ${esc(t.amount)} MRU · ${esc(WLN[t.bank]||t.bank||'')}</b><span style="font-size:12px;padding:2px 10px;border-radius:999px;background:${o?'#fde8e8':ch?'#e3f4ec':'#fff1d6'};color:${o?'#a32d2d':ch?'#0f6e56':'#8a5a00'}">${o?'سحب':ch?'شُحنت':'لم تشحن'}</span></div><div style="font-size:12px;color:#5f6b7a;margin-top:3px">${d.getDate()}/${d.getMonth()+1} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}${t.sender?' · '+esc(cleanNm(t.sender)||t.sender):''}${ch&&t.enteredByName?' · شحنها '+esc(t.enteredByName)+(en?' '+String(en.getHours()).padStart(2,'0')+':'+String(en.getMinutes()).padStart(2,'0'):''):''}</div></div>`}).join('')}
 const BK_KEY='ec_lastBackup';
-async function doBackup(){if(!isAdmin())return;const b=$('bkbtn');b.textContent='جارٍ التجهيز…';try{const out={at:new Date().toISOString()},cols=['transfers','handovers','logs','blacklist','customers'];
+async function doBackup(){if(!isAdmin())return;const b=$('bkbtn');b.textContent='جارٍ التجهيز…';try{const out={at:new Date().toISOString()},cols=['transfers','handovers','logs','blacklist','customers','watchNums','settings'];
   const cv=v=>v&&v.toDate?v.toDate().toISOString():(Array.isArray(v)?v.map(cv):(v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,cv(x)])):v));
   for(const c of cols){const sn=await db.collection(c).get();out[c]=sn.docs.map(d=>({id:d.id,...cv(d.data())}))}
   const f=new File([JSON.stringify(out)],'elyazecash-backup-'+new Date().toISOString().slice(0,10)+'.json',{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()}
   localStorage.setItem(BK_KEY,String(Date.now()))}catch(e){if(!(e&&e.name==='AbortError'))alert('تعذّر إنشاء النسخة')}b.textContent='تنزيل نسخة احتياطية الآن';drawBk();drawW()}
-function drawBk(){const el=$('bkbox');if(!el)return;if(!isAdmin()){el.style.display='none';return}el.style.display='';const l=Number(localStorage.getItem(BK_KEY)||0),d=l?Math.floor((Date.now()-l)/864e5):null;el.innerHTML=`<b>نسخة احتياطية</b><div class="sub" style="margin:6px 0">${l?'آخر نسخة: قبل '+d+' يوم':'لم تُنشأ نسخة بعد'}</div><button id="bkbtn" onclick="doBackup()" style="width:100%;padding:11px;border:0;border-radius:12px;background:#4a52d6;color:#fff;font:inherit">تنزيل نسخة احتياطية الآن</button>`}
+function drawBk(){const el=$('bkbox');if(!el)return;if(!isAdmin()){el.style.display='none';return}el.style.display='';const l=Number(localStorage.getItem(BK_KEY)||0),d=l?Math.floor((Date.now()-l)/864e5):null;el.innerHTML=`<b>نسخة احتياطية</b><div class="sub" style="margin:6px 0">${l?'آخر نسخة: قبل '+d+' يوم':'لم تُنشأ نسخة بعد'}</div><button id="bkbtn" onclick="doBackup()" style="width:100%;padding:11px;border:0;border-radius:12px;background:#4a52d6;color:#fff;font:inherit">تنزيل نسخة احتياطية الآن</button><button onclick="$('rsfile').click()" style="width:100%;padding:11px;border:0;border-radius:12px;background:#e6e8ff;color:#4a52d6;font:inherit;margin-top:8px">استعادة من ملف</button>`}
 const WATCH_DEF=[['أحمد','38038908'],['داه','33090354']];let WATCH=WATCH_DEF.slice();let delReq=[],wAck={};
 function watchWho(t){const d=((t.sender||'')+' '+(t.phone||'')+' '+(t.raw||'')).replace(/[^0-9]/g,'');for(const w of WATCH)if(d.includes(w[1]))return w[0];return null}
 function wkIn(t){return watchWho(t)&&!isOut(t)}
@@ -594,6 +595,35 @@ async function mhSave(){if(!isAdmin())return;const er=$('mherr');er.textContent=
   await b.commit();mhClose();toast('حُفظ التسليم · بانتظار اعتمادك')}
  catch(e){er.textContent='تعذّر الحفظ: تأكد من نشر قواعد Firebase الجديدة'}
  $('mhsv').textContent='حفظ التسليم'}
+const RS_COLS=['transfers','handovers','logs','blacklist','customers','watchNums','settings'];let rsPlan=null;
+const RS_TS=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
+function rsRev(v){if(typeof v==='string'&&RS_TS.test(v))return firebase.firestore.Timestamp.fromDate(new Date(v));if(Array.isArray(v))return v.map(rsRev);if(v&&typeof v==='object')return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,rsRev(x)]));return v}
+async function rsPick(file){if(!isAdmin()||!file)return;let j;
+ try{j=JSON.parse(await file.text())}catch(e){alert('هذا الملف ليس نسخة احتياطية صالحة');return}
+ const cols=j&&j.at?RS_COLS.filter(c=>Array.isArray(j[c])):[];if(!cols.length){alert('هذا الملف ليس نسخة احتياطية صالحة');return}
+ toast('جارٍ فحص النسخة…');
+ try{const miss={},cnt={};
+  for(const c of cols){const sn=await db.collection(c).get(),have=new Set(sn.docs.map(d=>d.id));cnt[c]=j[c].length;miss[c]=j[c].filter(x=>x&&x.id&&!have.has(String(x.id)))}
+  rsPlan={at:j.at,cols,miss,cnt};rsDraw();$('rsm').style.display='block'}
+ catch(e){alert('تعذّر فحص النسخة')}}
+function rsRow(label,cs){let tot=0,mi=0,ab=true;cs.forEach(c=>{if(rsPlan.cols.includes(c)){ab=false;tot+=rsPlan.cnt[c];mi+=rsPlan.miss[c].length}});
+ const st=ab?'<span style="color:#8a93a3">غير موجودة في هذه النسخة</span>':(mi?`<span style="color:#a32d2d;font-weight:600">${mi} ناقصة</span>`:'<span style="color:#0f6e56;font-weight:600">كلها موجودة</span>');
+ return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f6f7ff;border-radius:14px;padding:10px 12px;margin-bottom:6px"><span style="font-size:14px">${label}</span><span style="font-size:13px;color:#6b7390;text-align:left">${ab?'':tot+' في النسخة · '}${st}</span></div>`}
+function rsMissing(){return rsPlan?rsPlan.cols.reduce((n,c)=>n+rsPlan.miss[c].length,0):0}
+function rsDraw(){const d=new Date(rsPlan.at);$('rsat').textContent='تاريخ النسخة: \u2066'+(isNaN(d)?rsPlan.at:mhZ(d.getDate())+'-'+mhZ(d.getMonth()+1)+'-'+d.getFullYear()+' '+mhZ(d.getHours())+':'+mhZ(d.getMinutes()))+'\u2069';
+ $('rsrows').innerHTML=rsRow('الحوالات',['transfers'])+rsRow('التسليمات',['handovers'])+rsRow('السجل والسوداء والزبائن',['logs','blacklist','customers'])+rsRow('أرقام المراقبة ورأس المال',['watchNums','settings']);
+ const n=rsMissing();$('rsgo').textContent=n?'استعادة الناقص فقط ('+n+')':'لا يوجد شيء ناقص'}
+function rsClose(){$('rsm').style.display='none';rsPlan=null}
+async function rsGo(){if(!isAdmin()||!rsPlan)return;const items=[];rsPlan.cols.forEach(c=>rsPlan.miss[c].forEach(x=>items.push([c,x])));
+ if(!items.length){rsClose();return}
+ if(!confirm('استعادة '+items.length+' من العناصر الناقصة؟'))return;
+ const TS=firebase.firestore.FieldValue.serverTimestamp(),btn=$('rsgo');let done=0;
+ try{for(let i=0;i<items.length;i+=400){const b=db.batch(),part=items.slice(i,i+400);
+   part.forEach(([c,x])=>{const {id,...rest}=x,data=rsRev(rest);if(c!=='watchNums'&&c!=='settings')data.restoredAt=TS;b.set(db.collection(c).doc(String(id)),data)});
+   await b.commit();done+=part.length;btn.textContent='جارٍ الاستعادة… '+done+'/'+items.length}
+  try{await db.collection('logs').add({action:'restore',byName:'المالك',worker:'',amount:String(items.length),mode:'owner',at:TS,by:me.uid})}catch(e){}
+  rsClose();toast('تمت استعادة '+items.length+' من العناصر')}
+ catch(e){alert('توقفت الاستعادة بعد '+done+' من '+items.length+'. اختر الملف وأعد المحاولة: يُستعاد الناقص فقط.');rsDraw()}}
 let adjId='';
 function adjOpen(id){const h=handovers.find(x=>x.id===id);if(!h||!isAdmin()||okH(h))return;adjId=id;$('adjv').value=h.ownerAdj?String(h.ownerAdj):'';$('adjn').value=h.ownerAdjNote||'';$('adje').textContent='';$('adjm').style.display='block'}
 function adjClose(){$('adjm').style.display='none'}
@@ -781,7 +811,7 @@ auth.onAuthStateChanged(async u=>{
   $('login').style.display='none';$('app').style.display='block';
   $('me').innerHTML=`<b>${esc(me.name||u.email)}</b><div class="sub" style="direction:rtl">${esc(me.role)}</div>`;
   drawCap();$('wipebox').style.display=isAdmin()?'block':'none';drawBl();drawWk();
-  unsub.push(db.collection('transfers').orderBy('occurredAt','desc').limit(300).onSnapshot(s=>{if(!first)s.docChanges().forEach(c=>{if(c.type==='added'&&c.doc.data().status!=='entered'&&!isOut(c.doc.data()))showNew(c.doc.data())});first=false;allTx=s.docs.map(d=>({id:d.id,...d.data()})).filter(t=>!isSup(t));transfers=allTx.filter(t=>!isOut(t));render();drawBl()}));
+  unsub.push(db.collection('transfers').orderBy('occurredAt','desc').limit(300).onSnapshot(s=>{if(!first)s.docChanges().forEach(c=>{if(c.type==='added'&&c.doc.data().status!=='entered'&&!isOut(c.doc.data())&&!('restoredAt' in c.doc.data()))showNew(c.doc.data())});first=false;allTx=s.docs.map(d=>({id:d.id,...d.data()})).filter(t=>!isSup(t));transfers=allTx.filter(t=>!isOut(t));render();drawBl()}));
   unsub.push(db.collection('customers').onSnapshot(sn=>{cust={};sn.docs.forEach(d=>{const x=d.data();cust[d.id]={mob:x.mob||'',team:x.team||''}});render();try{ntRender()}catch(e){}},e=>{}));
   unsub.push(db.collection('blacklist').onSnapshot(sn=>{bl={};sn.docs.forEach(d=>{const x=d.data();bl[d.id]={r:x.reason||'',n:x.name||'',b:x.bank||'',t:x.createdAt&&x.createdAt.toMillis?x.createdAt.toMillis():0}});drawBl();render()},()=>{}));
   unsub.push(db.collection('watchNums').onSnapshot(sn=>{
